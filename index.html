@@ -552,15 +552,22 @@ function precalentarTokenTurnstile(){
 }
 
 async function obtenerTokenTurnstile(){
+    if(!tokenTurnstileCache || Date.now()-tokenTurnstileAt >= TOKEN_TURNSTILE_MAX_AGE){
+        tokenTurnstileCache='';
+        tokenTurnstileAt=0;
+        if(tokenTurnstilePromise){
+            await tokenTurnstilePromise;
+        }else{
+            await precalentarTokenTurnstile();
+        }
+    }
     if(tokenTurnstileCache && Date.now()-tokenTurnstileAt < TOKEN_TURNSTILE_MAX_AGE){
         const token=tokenTurnstileCache;
         tokenTurnstileCache='';
         tokenTurnstileAt=0;
         return token;
     }
-    tokenTurnstileCache='';
-    tokenTurnstileAt=0;
-    return await precalentarTokenTurnstile() || await generarTokenTurnstile();
+    return await generarTokenTurnstile();
 }
 
 
@@ -641,7 +648,7 @@ function programarPrecarga(tipo,registro,inmediata=false){
         obtenerEnlaceDirecto(tipo,registro).catch(error=>{
             console.warn('Precarga de enlace no completada:',error);
         });
-    },inmediata?0:300);
+    },0);
 }
 
 async function reproducirConWorker(tipo,registro){
