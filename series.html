@@ -1368,7 +1368,7 @@ iniciar();
 
 <style id="sharktv-tv-tablet-single-season">
 /* En TV y tablet se presenta una sola temporada; arriba/abajo cambia la temporada activa. */
-@media (pointer:coarse), (max-width:1024px){
+@media (pointer:coarse) and (orientation:landscape), (max-width:1024px) and (orientation:landscape){
  #series-container .season-row{display:none!important;visibility:hidden!important;margin-bottom:24px!important;}
  #series-container .season-row.active-season{display:block!important;visibility:visible!important;}
  #series-container .episodes-list{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
