@@ -953,9 +953,9 @@ function updateSelected(){
 
 function mostrarTemporada(index){
     if(index<0||index>=seasonRows.length)return;
-    const modoUnaTemporada=window.matchMedia('(pointer:coarse)').matches||window.innerWidth<=1024;
+    const mostrarTodasEnVertical=window.matchMedia('(orientation:portrait)').matches;
     seasonRows.forEach((row,i)=>{
-        const visible=!modoUnaTemporada||i===index;
+        const visible=mostrarTodasEnVertical||i===index;
         row.classList.toggle('active-season',visible&&i===index);
         row.style.setProperty('display',visible?'block':'none','important');
         row.style.setProperty('visibility',visible?'visible':'hidden','important');
@@ -964,7 +964,7 @@ function mostrarTemporada(index){
     currentEpisodeIndex=0;
     updateSelected();
     const activeSeason=seasonRows[index];
-    if(activeSeason){
+    if(activeSeason&&!mostrarTodasEnVertical){
         activeSeason.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
     }
 }
