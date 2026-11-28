@@ -495,7 +495,7 @@ function programarPrecarga(tipo,registro,inmediata=false){
         obtenerEnlaceDirecto(tipo,registro).catch(error=>{
             console.warn('Precarga de enlace no completada:',error);
         });
-    },0);
+    },600);
 }
 
 async function reproducirConWorker(tipo,registro){
