@@ -25,7 +25,11 @@ AD = "https://api.alldebrid.com"
 TMDB = "https://api.themoviedb.org/3"
 IMAGE = "https://image.tmdb.org/t/p/"
 
-VIDEO_EXTENSIONS = (".mkv",)
+VIDEO_EXTENSIONS = (
+    ".mkv", ".mp4", ".m4v", ".avi", ".mov", ".wmv",
+    ".mpg", ".mpeg", ".m2ts", ".mts", ".ts", ".webm",
+    ".ogv", ".vob", ".3gp", ".flv"
+)
 
 HEADERS = {"Authorization": f"Bearer {ALLDEBRID_API_KEY}"}
 session = requests.Session()
@@ -1466,7 +1470,7 @@ def main():
     enlaces_episodios_actualizados = 0
 
     archivos_examinados = 0
-    contador_mkv = 0
+    contador_video = 0
     enlaces_pendientes = 0
 
     for magnet in magnets:
@@ -1500,11 +1504,11 @@ def main():
             continue
 
         print(
-            "Archivos MKV encontrados en este magnet:",
+            "Archivos de vídeo encontrados en este magnet:",
             len(archivos)
         )
 
-        contador_mkv += len(archivos)
+        contador_video += len(archivos)
 
         for archivo in archivos:
             if not isinstance(archivo, dict):
@@ -1810,8 +1814,8 @@ def main():
     print("--------------------------------")
 
     print("Magnets examinados:", len(magnets))
-    print("Archivos MKV examinados:", archivos_examinados)
-    print("TOTAL DE ARCHIVOS MKV:", contador_mkv)
+    print("Archivos de vídeo examinados:", archivos_examinados)
+    print("TOTAL DE ARCHIVOS DE VÍDEO:", contador_video)
 
     print("Peliculas nuevas:", nuevas_peliculas)
     print("Series nuevas:", nuevas_series)
