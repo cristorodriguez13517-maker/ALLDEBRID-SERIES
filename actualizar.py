@@ -403,12 +403,12 @@ def extraer_anio(*textos):
         if not texto:
             continue
         limpio = str(texto)
-        limpio = re.sub(r"(?i)(?:https?://)?(?:www\\.)?[a-z0-9-]+\\.(?:com|net|org|es|info|to)\\b", " ", limpio)
-        limpio = re.sub(r"(?i)www\\.[^\\s]+", " ", limpio)
+        limpio = re.sub(r"(?i)(?:https?://)?(?:www\.)?[a-z0-9-]+\.(?:com|net|org|es|info|to)\b", " ", limpio)
+        limpio = re.sub(r"(?i)www\.[^\s]+", " ", limpio)
 
         # Priorizar el año entre paréntesis, típico de los nombres de películas.
-        encontrados = re.findall(r"\\(\\s*((?:19|20)\\d{2})\\s*\\)", limpio)
-        encontrados += re.findall(r"(?<!\\d)((?:19|20)\\d{2})(?!\\d)", limpio)
+        encontrados = re.findall(r"\(\s*((?:19|20)\d{2})\s*\)", limpio)
+        encontrados += re.findall(r"(?<!\d)((?:19|20)\d{2})(?!\d)", limpio)
         for valor in encontrados:
             anio = int(valor)
             if 1900 <= anio <= 2035:
@@ -429,42 +429,42 @@ def limpiar_titulo(texto):
     texto = quitar_extension_video(texto)
 
     texto = re.sub(
-        r"(?i)https?://[^\\s]+|(?:www\\.)?[a-z0-9-]+\\.(?:com|net|org|es|info|to)\\b",
+        r"(?i)https?://[^\s]+|(?:www\.)?[a-z0-9-]+\.(?:com|net|org|es|info|to)\b",
         " ",
         texto
     )
 
     # Eliminar etiquetas entre corchetes/llaves, aunque falte el cierre.
-    texto = re.sub(r"\\[[^\\]]*\\]|\\{[^}]*\\}", " ", texto)
-    texto = re.sub(r"\\[[^\\]]*$|\\{[^}]*$", " ", texto)
+    texto = re.sub(r"\[[^\]]*\]|\{[^}]*\}", " ", texto)
+    texto = re.sub(r"\[[^\]]*$|\{[^}]*$", " ", texto)
 
     # Conservar el título principal, pero retirar el año de la consulta.
-    texto = re.sub(r"(?<!\\d)(?:19|20)\\d{2}(?!\\d)", " ", texto)
+    texto = re.sub(r"(?<!\d)(?:19|20)\d{2}(?!\d)", " ", texto)
 
     patrones = [
-        r"(?i)\\b\\d{3,4}p\\b",
-        r"(?i)\\b4k\\d*\\b|\\b2160\\b|\\buhd\\b",
-        r"(?i)\\bfhd\\b|\\bhd\\b",
-        r"(?i)\\bbluray\\b|\\bbrrip\\b|\\bwebrip\\b|\\bweb[- ]?dl\\b|\\bweb\\b",
-        r"(?i)\\bhdr10?\\+?\\b|\\bhdr\\b|\\bdovi\\b|\\bdolby vision\\b",
-        r"(?i)\\bremux\\b|\\bx264\\b|\\bx265\\b|\\bh264\\b|\\bh265\\b|\\bhevc\\b|\\bav1\\b",
-        r"(?i)\\bac3\\b|\\beac3\\b|\\bdts(?:-hd)?\\b|\\btrue\\s*hd\\b",
-        r"(?i)\\batmos\\b|\\baac\\b|\\bflac\\b",
-        r"(?i)\\b\\d+(?:\\.\\d+)?\\s*ch\\b|\\b\\d\\.\\d\\b",
-        r"(?i)\\b\\d+bit\\b",
-        r"(?i)\\bcastellano\\b|\\bespañol\\b|\\bingles\\b|\\benglish\\b",
-        r"(?i)\\bsubs?\\b|\\bsubtitulos\\b|\\bes-en\\b|\\ben-es\\b",
-        r"(?i)\\bproper\\b|\\brepack\\b|\\bextended\\b|\\bdirectors cut\\b",
-        r"(?i)\\btemporada\\s*\\d+\\b",
+        r"(?i)\b\d{3,4}p\b",
+        r"(?i)\b4k\d*\b|\b2160\b|\buhd\b",
+        r"(?i)\bfhd\b|\bhd\b",
+        r"(?i)\bbluray\b|\bbrrip\b|\bwebrip\b|\bweb[- ]?dl\b|\bweb\b",
+        r"(?i)\bhdr10?\+?\b|\bhdr\b|\bdovi\b|\bdolby vision\b",
+        r"(?i)\bremux\b|\bx264\b|\bx265\b|\bh264\b|\bh265\b|\bhevc\b|\bav1\b",
+        r"(?i)\bac3\b|\beac3\b|\bdts(?:-hd)?\b|\btrue\s*hd\b",
+        r"(?i)\batmos\b|\baac\b|\bflac\b",
+        r"(?i)\b\d+(?:\.\d+)?\s*ch\b|\b\d\.\d\b",
+        r"(?i)\b\d+bit\b",
+        r"(?i)\bcastellano\b|\bespañol\b|\bingles\b|\benglish\b",
+        r"(?i)\bsubs?\b|\bsubtitulos\b|\bes-en\b|\ben-es\b",
+        r"(?i)\bproper\b|\brepack\b|\bextended\b|\bdirectors cut\b",
+        r"(?i)\btemporada\s*\d+\b",
     ]
     for patron in patrones:
         texto = re.sub(patron, " ", texto)
 
     # Retirar identificadores habituales de uploader al final del nombre.
-    texto = re.sub(r"(?i)\\s+by[a-z0-9_-]+\\s*$", " ", texto)
+    texto = re.sub(r"(?i)\s+by[a-z0-9_-]+\s*$", " ", texto)
     texto = re.sub(r"[._]+", " ", texto)
     texto = re.sub(r"[-]+", " ", texto)
-    texto = re.sub(r"\\s+", " ", texto)
+    texto = re.sub(r"\s+", " ", texto)
     return texto.strip(" -_.[]{}")
 
 
@@ -508,19 +508,19 @@ def obtener_titulos_candidatos(archivo, nombre_magnet=""):
 
     for nombre in nombres_unicos:
         base = quitar_extension_video(nombre)
-        base_sin_tags = re.sub(r"\\[[^\\]]*\\]|\\{[^}]*\\}", " ", base)
-        base_sin_tags = re.sub(r"\\[[^\\]]*$|\\{[^}]*$", " ", base_sin_tags)
+        base_sin_tags = re.sub(r"\[[^\]]*\]|\{[^}]*\}", " ", base)
+        base_sin_tags = re.sub(r"\[[^\]]*$|\{[^}]*$", " ", base_sin_tags)
 
         # Los nombres alternativos entre paréntesis también pueden ser útiles.
-        originales = re.findall(r"\\(([^()]*)\\)", base_sin_tags)
+        originales = re.findall(r"\(([^()]*)\)", base_sin_tags)
         for original in originales:
-            if re.fullmatch(r"\\s*(?:19|20)\\d{2}\\s*", original):
+            if re.fullmatch(r"\s*(?:19|20)\d{2}\s*", original):
                 continue
             limpio = limpiar_titulo(original)
             if limpio and len(normalizar(limpio)) >= 3:
                 candidatos.append(limpio)
 
-        principal = re.sub(r"\\([^()]*\\)", " ", base_sin_tags)
+        principal = re.sub(r"\([^()]*\)", " ", base_sin_tags)
         limpio = limpiar_titulo(principal)
         if limpio and len(normalizar(limpio)) >= 3:
             candidatos.append(limpio)
