@@ -528,17 +528,17 @@ def obtener_titulos_candidatos(archivo, nombre_magnet=""):
 
     for nombre in nombres_unicos:
         base = Path(str(nombre)).stem
-        base_sin_tags = re.sub(r"\\[.*?\\]|\\{.*?\\}", " ", base)
-        originales = re.findall(r"\\(([^()]*)\\)", base_sin_tags)
+        base_sin_tags = re.sub(r"\[.*?\]|\{.*?\}", " ", base)
+        originales = re.findall(r"\(([^()]*)\)", base_sin_tags)
 
         for original in originales:
-            if re.fullmatch(r"\\s*(?:19|20)\\d{2}\\s*", original):
+            if re.fullmatch(r"\s*(?:19|20)\d{2}\s*", original):
                 continue
             limpio = limpiar_titulo(original)
             if limpio and len(normalizar(limpio)) >= 3:
                 candidatos.append(limpio)
 
-        principal = re.sub(r"\\([^()]*\\)", " ", base_sin_tags)
+        principal = re.sub(r"\([^()]*\)", " ", base_sin_tags)
         limpio = limpiar_titulo(principal)
         if limpio and len(normalizar(limpio)) >= 3:
             candidatos.append(limpio)
