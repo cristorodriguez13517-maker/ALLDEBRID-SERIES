@@ -486,75 +486,46 @@ def titulo_alias(texto):
 
 def obtener_titulos_candidatos(archivo, nombre_magnet=""):
     candidatos = []
-    nombres = [
-        archivo.get("name", ""),
-        nombre_magnet
-    ]
+    # El titulo puede estar en la carpeta y no en el nombre del MKV.
+    nombres = [archivo.get("name", "")]
+    ruta = archivo.get("path", "")
+    if ruta:
+        nombres.extend(parte for parte in str(ruta).split("/") if parte)
+    if nombre_magnet:
+        nombres.append(nombre_magnet)
 
     for nombre in nombres:
         if nombre:
             alias = titulo_alias(nombre)
-
             if alias:
                 candidatos.append(alias)
 
     for nombre in nombres:
         if not nombre:
             continue
-
         base = Path(str(nombre)).stem
-        base_sin_tags = re.sub(
-            r"\[.*?\]|\{.*?\}",
-            " ",
-            base
-        )
-
-        originales = re.findall(
-            r"\(([^()]*)\)",
-            base_sin_tags
-        )
-
+        base_sin_tags = re.sub(r"\[.*?\]|\{.*?\}", " ", base)
+        originales = re.findall(r"\(([^()]*)\)", base_sin_tags)
         for original in originales:
-            if re.fullmatch(
-                r"\s*(?:19|20)\d{2}\s*",
-                original
-            ):
+            if re.fullmatch(r"\s*(?:19|20)\d{2}\s*", original):
                 continue
-
             limpio = limpiar_titulo(original)
-
             if limpio and len(normalizar(limpio)) >= 3:
                 candidatos.append(limpio)
-
-        principal = re.sub(
-            r"\([^()]*\)",
-            " ",
-            base_sin_tags
-        )
-
+        principal = re.sub(r"\([^()]*\)", " ", base_sin_tags)
         limpio = limpiar_titulo(principal)
-
         if limpio and len(normalizar(limpio)) >= 3:
             candidatos.append(limpio)
 
     resultado = []
     vistos = set()
-
     for titulo in candidatos:
         clave = normalizar(titulo)
-
-        if (
-            len(clave) < 3
-            or clave.isdigit()
-            or clave in vistos
-        ):
+        if len(clave) < 3 or clave.isdigit() or clave in vistos:
             continue
-
         vistos.add(clave)
         resultado.append(titulo)
-
     return resultado
-
 
 def calidad(texto):
     texto = str(texto).lower()
@@ -1040,54 +1011,38 @@ def datos_pelicula(archivo, magnet_id, nombre_magnet="", added_at=""):
 # SERIES Y EPISODIOS
 # ==========================================================
 
-def detectar_episodio(nombre):
-    nombre_original = Path(nombre).stem
+def detectar_episodio(nombre, ruta=""):
+    # Buscar temporada/episodio en el MKV y en cada carpeta de la ruta.
+    partes = [str(nombre or "")]
+    if ruta:
+        partes.extend(x for x in str(ruta).split("/") if x)
 
-    patron = re.search(
-        r"(?i)(.*?)(?:S(\d{1,2})E(\d{1,3})|(\d{1,2})x(\d{1,3}))",
-        nombre_original
-    )
-
-    if patron:
-        serie = limpiar_titulo(patron.group(1))
-
-        temporada = int(
-            patron.group(2) or patron.group(4)
+    for parte in partes:
+        nombre_original = Path(parte).stem
+        patron = re.search(
+            r"(?i)(.*?)(?:S(\d{1,2})E(\d{1,3})|(\d{1,2})x(\d{1,3}))",
+            nombre_original
         )
+        if patron:
+            serie = limpiar_titulo(patron.group(1))
+            temporada = int(patron.group(2) or patron.group(4))
+            episodio = int(patron.group(3) or patron.group(5))
+            if serie:
+                return {"serie": serie, "temporada": temporada, "episodio": episodio}
 
-        episodio = int(
-            patron.group(3) or patron.group(5)
+        patron = re.search(
+            r"(?i)^(.*?)\s*\[?\s*(?:cap(?:itulo)?|episodio|ep)\.?\s*(\d{3,4})\s*\]?",
+            nombre_original
         )
-
-        if serie:
-            return {
-                "serie": serie,
-                "temporada": temporada,
-                "episodio": episodio
-            }
-
-    patron = re.search(
-        r"(?i)^(.*?)\s*\[?\s*(?:cap(?:itulo)?|episodio|ep)\.?\s*(\d{3,4})\s*\]?",
-        nombre_original
-    )
-
-    if patron:
-        serie = limpiar_titulo(patron.group(1))
-        numero = patron.group(2)
-
-        if serie:
-            temporada = int(numero[:-2])
-            episodio = int(numero[-2:])
-
-            if temporada > 0 and episodio > 0:
-                return {
-                    "serie": serie,
-                    "temporada": temporada,
-                    "episodio": episodio
-                }
-
+        if patron:
+            serie = limpiar_titulo(patron.group(1))
+            numero = patron.group(2)
+            if serie:
+                temporada = int(numero[:-2])
+                episodio = int(numero[-2:])
+                if temporada > 0 and episodio > 0:
+                    return {"serie": serie, "temporada": temporada, "episodio": episodio}
     return None
-
 
 def datos_serie(titulo, anio=None):
     resultado = buscar_tmdb_candidatos(
@@ -1594,7 +1549,7 @@ def main():
             # SERIES Y EPISODIOS
             # ==================================================
 
-            episodio_detectado = detectar_episodio(nombre)
+            episodio_detectado = detectar_episodio(nombre, archivo.get("path", ""))
 
             if episodio_detectado:
                 if CATALOG_MODE == "peliculas":
