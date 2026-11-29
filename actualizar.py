@@ -306,14 +306,14 @@ def recorrer_archivos(elementos, ruta=""):
         if not isinstance(elemento, dict):
             continue
 
-        nombre = elemento.get("n", "")
-
+        nombre = str(elemento.get("n", "")).strip()
         if not nombre:
             continue
 
         ruta_actual = f"{ruta}/{nombre}".strip("/")
         hijos = elemento.get("e")
 
+        # Las carpetas también aportan el título real del contenido.
         if isinstance(hijos, list):
             encontrados.extend(
                 recorrer_archivos(hijos, ruta_actual)
@@ -324,6 +324,7 @@ def recorrer_archivos(elementos, ruta=""):
             encontrados.append({
                 "name": nombre,
                 "path": ruta_actual,
+                "folders": [x for x in ruta.split("/") if x],
                 "size": elemento.get("s", 0),
                 "url": elemento.get("l", "")
             })
@@ -490,33 +491,54 @@ def titulo_alias(texto):
 
 def obtener_titulos_candidatos(archivo, nombre_magnet=""):
     candidatos = []
-    # El titulo puede estar en la carpeta y no en el nombre del MKV.
-    nombres = [archivo.get("name", "")]
-    ruta = archivo.get("path", "")
-    if ruta:
-        nombres.extend(parte for parte in str(ruta).split("/") if parte)
+
+    # Priorizar las carpetas: a menudo el archivo se llama "video.mkv",
+    # "movie.mp4" o tiene un nombre técnico, mientras la carpeta contiene
+    # el título legible y el año.
+    carpetas = archivo.get("folders", [])
+    if not isinstance(carpetas, list):
+        carpetas = []
+
+    ruta = str(archivo.get("path", "") or "")
+    partes_ruta = [x for x in ruta.split("/") if x]
+    if partes_ruta and partes_ruta[-1] == archivo.get("name"):
+        partes_ruta = partes_ruta[:-1]
+
+    nombres = []
+    nombres.extend(reversed(carpetas))
+    nombres.extend(reversed(partes_ruta))
+    nombres.append(archivo.get("name", ""))
     if nombre_magnet:
         nombres.append(nombre_magnet)
 
+    # Quitar duplicados conservando el orden de prioridad.
+    nombres_unicos = []
+    vistos_nombres = set()
     for nombre in nombres:
-        if nombre:
-            alias = titulo_alias(nombre)
-            if alias:
-                candidatos.append(alias)
+        nombre = str(nombre or "").strip()
+        clave_nombre = normalizar(nombre)
+        if nombre and clave_nombre not in vistos_nombres:
+            vistos_nombres.add(clave_nombre)
+            nombres_unicos.append(nombre)
 
-    for nombre in nombres:
-        if not nombre:
-            continue
+    for nombre in nombres_unicos:
+        alias = titulo_alias(nombre)
+        if alias:
+            candidatos.append(alias)
+
+    for nombre in nombres_unicos:
         base = Path(str(nombre)).stem
-        base_sin_tags = re.sub(r"\[.*?\]|\{.*?\}", " ", base)
-        originales = re.findall(r"\(([^()]*)\)", base_sin_tags)
+        base_sin_tags = re.sub(r"\\[.*?\\]|\\{.*?\\}", " ", base)
+        originales = re.findall(r"\\(([^()]*)\\)", base_sin_tags)
+
         for original in originales:
-            if re.fullmatch(r"\s*(?:19|20)\d{2}\s*", original):
+            if re.fullmatch(r"\\s*(?:19|20)\\d{2}\\s*", original):
                 continue
             limpio = limpiar_titulo(original)
             if limpio and len(normalizar(limpio)) >= 3:
                 candidatos.append(limpio)
-        principal = re.sub(r"\([^()]*\)", " ", base_sin_tags)
+
+        principal = re.sub(r"\\([^()]*\\)", " ", base_sin_tags)
         limpio = limpiar_titulo(principal)
         if limpio and len(normalizar(limpio)) >= 3:
             candidatos.append(limpio)
@@ -529,6 +551,7 @@ def obtener_titulos_candidatos(archivo, nombre_magnet=""):
             continue
         vistos.add(clave)
         resultado.append(titulo)
+
     return resultado
 
 def calidad(texto):
