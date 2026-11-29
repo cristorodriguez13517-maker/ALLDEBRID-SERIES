@@ -398,103 +398,86 @@ def normalizar(texto):
 
 
 def extraer_anio(*textos):
+    # No tomar años que formen parte de dominios, nombres de webs o etiquetas.
     for texto in textos:
         if not texto:
             continue
+        limpio = str(texto)
+        limpio = re.sub(r"(?i)(?:https?://)?(?:www\\.)?[a-z0-9-]+\\.(?:com|net|org|es|info|to)\\b", " ", limpio)
+        limpio = re.sub(r"(?i)www\\.[^\\s]+", " ", limpio)
 
-        for valor in re.findall(
-            r"(?<!\d)((?:19|20)\d{2})(?!\d)",
-            str(texto)
-        ):
+        # Priorizar el año entre paréntesis, típico de los nombres de películas.
+        encontrados = re.findall(r"\\(\\s*((?:19|20)\\d{2})\\s*\\)", limpio)
+        encontrados += re.findall(r"(?<!\\d)((?:19|20)\\d{2})(?!\\d)", limpio)
+        for valor in encontrados:
             anio = int(valor)
-
             if 1900 <= anio <= 2035:
                 return anio
-
     return None
 
 
+def quitar_extension_video(texto):
+    texto = str(texto or "").strip()
+    extension = Path(texto).suffix.lower()
+    if extension in VIDEO_EXTENSIONS:
+        return texto[:-len(extension)]
+    return texto
+
+
 def limpiar_titulo(texto):
-    texto = Path(str(texto)).stem
+    # No usar Path.stem en nombres de carpetas: puede cortar títulos con puntos.
+    texto = quitar_extension_video(texto)
 
     texto = re.sub(
-        r"(?i)www\.[^\s]+|https?://[^\s]+",
+        r"(?i)https?://[^\\s]+|(?:www\\.)?[a-z0-9-]+\\.(?:com|net|org|es|info|to)\\b",
         " ",
         texto
     )
 
-    texto = re.sub(
-        r"(?i)\b[a-z0-9-]+\.(?:com|net|org|es|info)\b",
-        " ",
-        texto
-    )
+    # Eliminar etiquetas entre corchetes/llaves, aunque falte el cierre.
+    texto = re.sub(r"\\[[^\\]]*\\]|\\{[^}]*\\}", " ", texto)
+    texto = re.sub(r"\\[[^\\]]*$|\\{[^}]*$", " ", texto)
 
-    texto = re.sub(r"\[.*?\]|\{.*?\}", " ", texto)
-
-    texto = re.sub(
-        r"(?<!\d)(?:19|20)\d{2}(?!\d)",
-        " ",
-        texto
-    )
+    # Conservar el título principal, pero retirar el año de la consulta.
+    texto = re.sub(r"(?<!\\d)(?:19|20)\\d{2}(?!\\d)", " ", texto)
 
     patrones = [
-        r"(?i)\b\d{3,4}p\b",
-        r"(?i)\b4k\d*\b",
-        r"(?i)\b2160\b",
-        r"(?i)\buhd\b",
-        r"(?i)\bfhd\b",
-        r"(?i)\bhd\b",
-        r"(?i)\bbluray\b",
-        r"(?i)\bbrrip\b",
-        r"(?i)\bwebrip\b",
-        r"(?i)\bweb[- ]?dl\b",
-        r"(?i)\bweb\b",
-        r"(?i)\bhdr10?\+?\b",
-        r"(?i)\bhdr\b",
-        r"(?i)\bremux\b",
-        r"(?i)\bx264\b|\bx265\b",
-        r"(?i)\bh264\b|\bh265\b",
-        r"(?i)\bhevc\b|\bav1\b",
-        r"(?i)\bac3\b|\bdts(?:-hd)?\b",
-        r"(?i)\btrue\s*hd\b",
-        r"(?i)\batmos\b|\baac\b|\bflac\b",
-        r"(?i)\b\d+(?:\.\d+)?\s*ch\b",
-        r"(?i)\b\d\.\d\b",
-        r"(?i)\bcastellano\b|\bespañol\b",
-        r"(?i)\bingles\b|\benglish\b",
-        r"(?i)\bsubs\b|\bsubtitulos\b",
-        r"(?i)\bproper\b|\brepack\b",
-        r"(?i)\bextended\b",
-        r"(?i)\bdirectors cut\b",
-        r"(?i)\bes-en\b|\ben-es\b",
+        r"(?i)\\b\\d{3,4}p\\b",
+        r"(?i)\\b4k\\d*\\b|\\b2160\\b|\\buhd\\b",
+        r"(?i)\\bfhd\\b|\\bhd\\b",
+        r"(?i)\\bbluray\\b|\\bbrrip\\b|\\bwebrip\\b|\\bweb[- ]?dl\\b|\\bweb\\b",
+        r"(?i)\\bhdr10?\\+?\\b|\\bhdr\\b|\\bdovi\\b|\\bdolby vision\\b",
+        r"(?i)\\bremux\\b|\\bx264\\b|\\bx265\\b|\\bh264\\b|\\bh265\\b|\\bhevc\\b|\\bav1\\b",
+        r"(?i)\\bac3\\b|\\beac3\\b|\\bdts(?:-hd)?\\b|\\btrue\\s*hd\\b",
+        r"(?i)\\batmos\\b|\\baac\\b|\\bflac\\b",
+        r"(?i)\\b\\d+(?:\\.\\d+)?\\s*ch\\b|\\b\\d\\.\\d\\b",
+        r"(?i)\\b\\d+bit\\b",
+        r"(?i)\\bcastellano\\b|\\bespañol\\b|\\bingles\\b|\\benglish\\b",
+        r"(?i)\\bsubs?\\b|\\bsubtitulos\\b|\\bes-en\\b|\\ben-es\\b",
+        r"(?i)\\bproper\\b|\\brepack\\b|\\bextended\\b|\\bdirectors cut\\b",
+        r"(?i)\\btemporada\\s*\\d+\\b",
     ]
-
     for patron in patrones:
         texto = re.sub(patron, " ", texto)
 
+    # Retirar identificadores habituales de uploader al final del nombre.
+    texto = re.sub(r"(?i)\\s+by[a-z0-9_-]+\\s*$", " ", texto)
     texto = re.sub(r"[._]+", " ", texto)
     texto = re.sub(r"[-]+", " ", texto)
-    texto = re.sub(r"\s+", " ", texto)
-
-    return texto.strip(" -_.")
+    texto = re.sub(r"\\s+", " ", texto)
+    return texto.strip(" -_.[]{}")
 
 
 def titulo_alias(texto):
-    compacto = normalizar(Path(str(texto)).stem)
-
+    compacto = normalizar(quitar_extension_video(texto))
     for clave, titulo in ALIAS_TITULOS.items():
         if normalizar(clave) in compacto:
             return titulo
-
     return None
 
 
 def obtener_titulos_candidatos(archivo, nombre_magnet=""):
     candidatos = []
-
-    # Priorizar las carpetas: a menudo el archivo se llama "video.mkv",
-    # "movie.mp4" o tiene un nombre técnico, mientras la carpeta contiene
-    # el título legible y el año.
     carpetas = archivo.get("folders", [])
     if not isinstance(carpetas, list):
         carpetas = []
@@ -504,14 +487,11 @@ def obtener_titulos_candidatos(archivo, nombre_magnet=""):
     if partes_ruta and partes_ruta[-1] == archivo.get("name"):
         partes_ruta = partes_ruta[:-1]
 
-    nombres = []
-    nombres.extend(reversed(carpetas))
-    nombres.extend(reversed(partes_ruta))
-    nombres.append(archivo.get("name", ""))
-    if nombre_magnet:
-        nombres.append(nombre_magnet)
+    # Carpeta más cercana al vídeo primero; después las carpetas superiores,
+    # el nombre del archivo y el nombre del magnet.
+    nombres = list(reversed(carpetas)) + list(reversed(partes_ruta))
+    nombres += [archivo.get("name", ""), nombre_magnet]
 
-    # Quitar duplicados conservando el orden de prioridad.
     nombres_unicos = []
     vistos_nombres = set()
     for nombre in nombres:
@@ -527,18 +507,20 @@ def obtener_titulos_candidatos(archivo, nombre_magnet=""):
             candidatos.append(alias)
 
     for nombre in nombres_unicos:
-        base = Path(str(nombre)).stem
-        base_sin_tags = re.sub(r"\[.*?\]|\{.*?\}", " ", base)
-        originales = re.findall(r"\(([^()]*)\)", base_sin_tags)
+        base = quitar_extension_video(nombre)
+        base_sin_tags = re.sub(r"\\[[^\\]]*\\]|\\{[^}]*\\}", " ", base)
+        base_sin_tags = re.sub(r"\\[[^\\]]*$|\\{[^}]*$", " ", base_sin_tags)
 
+        # Los nombres alternativos entre paréntesis también pueden ser útiles.
+        originales = re.findall(r"\\(([^()]*)\\)", base_sin_tags)
         for original in originales:
-            if re.fullmatch(r"\s*(?:19|20)\d{2}\s*", original):
+            if re.fullmatch(r"\\s*(?:19|20)\\d{2}\\s*", original):
                 continue
             limpio = limpiar_titulo(original)
             if limpio and len(normalizar(limpio)) >= 3:
                 candidatos.append(limpio)
 
-        principal = re.sub(r"\([^()]*\)", " ", base_sin_tags)
+        principal = re.sub(r"\\([^()]*\\)", " ", base_sin_tags)
         limpio = limpiar_titulo(principal)
         if limpio and len(normalizar(limpio)) >= 3:
             candidatos.append(limpio)
@@ -551,7 +533,6 @@ def obtener_titulos_candidatos(archivo, nombre_magnet=""):
             continue
         vistos.add(clave)
         resultado.append(titulo)
-
     return resultado
 
 def calidad(texto):
