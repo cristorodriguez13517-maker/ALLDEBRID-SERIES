@@ -1461,9 +1461,9 @@ def main():
     print("Magnets terminados:", len(magnets))
 
     if not magnets:
-        raise Exception(
-            "AllDebrid no ha devuelto magnets. "
-            "Se conservan los catalogos anteriores."
+        print(
+            "AllDebrid no tiene magnets listos. "
+            "Se retirará del catálogo el contenido que ya no esté disponible."
         )
 
     nuevas_peliculas = 0
@@ -1476,6 +1476,12 @@ def main():
     archivos_examinados = 0
     contador_video = 0
     enlaces_pendientes = 0
+
+    # Claves de archivos confirmados como disponibles en AllDebrid.
+    # Si falla la consulta de un magnet concreto, se conservan sus entradas
+    # anteriores para no borrar contenido por un error temporal de API.
+    archivos_disponibles = set()
+    magnets_con_error = set()
 
     for magnet in magnets:
         if not isinstance(magnet, dict):
@@ -1500,12 +1506,23 @@ def main():
             archivos = obtener_archivos(magnet_id)
 
         except Exception as error:
+            magnets_con_error.add(str(magnet_id))
             print(
                 "Error leyendo magnet:",
                 magnet_id,
                 error
             )
             continue
+
+        # La consulta del magnet terminó correctamente: registrar sus vídeos.
+        for archivo_disponible in archivos:
+            if (
+                isinstance(archivo_disponible, dict)
+                and archivo_disponible.get("path")
+            ):
+                archivos_disponibles.add(
+                    clave_archivo(magnet_id, archivo_disponible)
+                )
 
         print(
             "Archivos de vídeo encontrados en este magnet:",
@@ -1765,6 +1782,92 @@ def main():
 
     peliculas = nuevas_peliculas_lista + peliculas
     series = nuevas_series_lista + series
+
+    # ======================================================
+    # LIMPIAR CONTENIDO QUE YA NO ESTÁ DISPONIBLE EN ALLDEBRID
+    # ======================================================
+
+    def sigue_disponible(registro):
+        if not isinstance(registro, dict):
+            return False
+
+        magnet_id = registro.get("magnet_id")
+        file_path = registro.get("file_path")
+
+        # Mantener registros antiguos sin identificadores verificables.
+        if magnet_id is None or not file_path:
+            return True
+
+        clave = f"{magnet_id}|{file_path}"
+
+        return (
+            clave in archivos_disponibles
+            or str(magnet_id) in magnets_con_error
+        )
+
+    peliculas_antes_limpieza = len(peliculas)
+    series_antes_limpieza = len(series)
+    episodios_antes_limpieza = sum(
+        len(lista)
+        for lista in episodios.values()
+        if isinstance(lista, list)
+    )
+
+    peliculas = [
+        pelicula
+        for pelicula in peliculas
+        if sigue_disponible(pelicula)
+    ]
+
+    episodios_limpios = {}
+
+    for tmdb_id, lista in episodios.items():
+        if not isinstance(lista, list):
+            continue
+
+        disponibles = [
+            episodio
+            for episodio in lista
+            if sigue_disponible(episodio)
+        ]
+
+        if disponibles:
+            episodios_limpios[str(tmdb_id)] = disponibles
+
+    episodios = episodios_limpios
+
+    # Una serie solo permanece si conserva al menos un episodio disponible.
+    ids_series_con_episodios = set(episodios.keys())
+
+    series = [
+        serie
+        for serie in series
+        if isinstance(serie, dict)
+        and str(serie.get("id") or serie.get("tmdb_id") or "")
+        in ids_series_con_episodios
+    ]
+
+    episodios_despues_limpieza = sum(
+        len(lista)
+        for lista in episodios.values()
+    )
+
+    print(
+        "Limpieza AllDebrid: películas retiradas:",
+        peliculas_antes_limpieza - len(peliculas)
+    )
+    print(
+        "Limpieza AllDebrid: series retiradas:",
+        series_antes_limpieza - len(series)
+    )
+    print(
+        "Limpieza AllDebrid: episodios retirados:",
+        episodios_antes_limpieza - episodios_despues_limpieza
+    )
+    print(
+        "Magnets no comprobados por error (se conserva su contenido):",
+        len(magnets_con_error)
+    )
 
     # ======================================================
     # ORDENAR EPISODIOS
