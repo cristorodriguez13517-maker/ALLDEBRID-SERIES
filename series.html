@@ -461,6 +461,7 @@ function obtenerEnlaceDirecto(tipo,registro){
             method:'POST',
             headers:{'Content-Type':'application/json'},
             body:JSON.stringify({
+                catalogo:'series',
                 tipo,
                 magnet_id:String(registro?.magnet_id||''),
                 file_path:String(registro?.file_path||''),
