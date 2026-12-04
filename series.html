@@ -594,17 +594,30 @@ function qualityOf(s){
 function abrirVLC(url){
  if(!url){alert('No hay enlace directo disponible.');return}
  try{
-  const u=new URL(url);
-  if(u.protocol!=='https:'&&u.protocol!=='http:')throw new Error('Enlace no válido');
-  const fallback=encodeURIComponent(u.href);
-  const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
-  if(/Android/i.test(navigator.userAgent)){
-   // Enviar la URL HTTP(S) final directamente a VLC, sin pestaña intermedia.
-   window.location.href=intent;
-  }else{
-   window.open(u.href,'_blank','noopener');
+  const u=new URL(url,location.href);
+  if((u.protocol!=='https:'&&u.protocol!=='http:')||!u.hostname)throw new Error('Enlace no válido');
+
+  // Dentro de la APK SHARKTV, reproducir con Media3 integrado y no lanzar VLC externo.
+  if(window.SharkAndroid&&typeof window.SharkAndroid.play==='function'){
+   const titulo=document.title||'SHARKTV';
+   window.SharkAndroid.play(u.href,titulo,'');
+   return;
   }
- }catch(e){console.error(e);alert('No se pudo enviar el enlace directo a VLC. Comprueba que VLC esté instalado.')}
+
+  // En Android fuera de la APK, intentar abrir VLC y dejar HTTPS como alternativa.
+  if(/Android/i.test(navigator.userAgent)){
+   const fallback=encodeURIComponent(u.href);
+   const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
+   window.location.href=intent;
+   return;
+  }
+
+  // En otros navegadores, abrir el enlace directo en la misma pestaña.
+  window.location.href=u.href;
+ }catch(e){
+  console.error('Error al abrir la reproducción:',e);
+  alert('No se pudo abrir el enlace de reproducción. Comprueba que el enlace sea válido.');
+ }
 }
 
 
