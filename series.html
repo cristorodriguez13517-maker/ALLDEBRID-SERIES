@@ -595,16 +595,23 @@ function abrirVLC(url){
  if(!url){alert('No hay enlace directo disponible.');return}
  try{
   const u=new URL(url);
-  if(u.protocol!=='https:'&&u.protocol!=='http:')throw new Error('Enlace no válido');
-  const fallback=encodeURIComponent(u.href);
-  const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
+  if((u.protocol!=='https:'&&u.protocol!=='http:')||!u.hostname)throw new Error('Enlace no válido');
+  if(window.SharkAndroid&&typeof window.SharkAndroid.play==='function'){
+   const area=document.getElementById('title')||document.getElementById('header-info')||document.getElementById('info');
+   const logo=area?area.querySelector('img'):null;
+   const heading=area?area.querySelector('h1'):null;
+   const title=(logo&&logo.alt)||(heading&&heading.textContent)||(area&&(area.innerText||area.textContent))||document.title||'SHARKTV';
+   window.SharkAndroid.play(u.href,String(title).trim(),logo?logo.src:'');
+   return;
+  }
   if(/Android/i.test(navigator.userAgent)){
-   // Enviar la URL HTTP(S) final directamente a VLC, sin pestaña intermedia.
+   const fallback=encodeURIComponent(u.href);
+   const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
    window.location.href=intent;
   }else{
    window.open(u.href,'_blank','noopener');
   }
- }catch(e){console.error(e);alert('No se pudo enviar el enlace directo a VLC. Comprueba que VLC esté instalado.')}
+ }catch(e){console.error('No se pudo iniciar la reproducción:',e);alert('No se pudo enviar el enlace a VLC. Comprueba que VLC esté instalado y vuelve a intentarlo.')}
 }
 
 
