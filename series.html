@@ -603,7 +603,7 @@ function abrirVLC(url){
    const logo=area?area.querySelector('img'):null;
    const heading=area?area.querySelector('h1'):null;
    const title=(logo&&logo.alt)||(heading&&heading.textContent)||(area&&(area.innerText||area.textContent))||document.title||'SHARKTV';
-   window.SharkAndroid.play(u.href,String(title).trim(),logo?logo.src:'');
+   window.SharkAndroid.play(u.href);
    return;
   }
   if(/Android/i.test(navigator.userAgent)){
