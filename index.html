@@ -698,7 +698,8 @@ let sharkEpisodeInfoTimer=0;
 /* LEER JSON */
 
 async function readJson(file){
-    const response=await fetch('./'+file+'?t='+Date.now(),{cache:'no-store'});
+    // Reutilizar la caché HTTP para que volver al catálogo no fuerce otra descarga.
+    const response=await fetch('./'+file,{cache:'default'});
     if(!response.ok)throw new Error(file+' HTTP '+response.status);
     return response.json();
 }
@@ -838,6 +839,7 @@ function renderSeries(){
         const img=document.createElement('img');
         img.alt='';
         img.loading='lazy';
+        img.decoding='async';
         img.draggable=false;
         img.src=posterOf(serie).replace(/\/t\/p\/(?:w\d+|original)\//, '/t/p/w500/');
         img.onerror=()=>img.style.visibility='hidden';
