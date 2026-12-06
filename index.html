@@ -790,27 +790,6 @@ async function loadSeries(){
 function renderSeries(){
     grid.replaceChildren();
 
-    // Acceso fijo al catálogo de series de YouTube, independiente de series.json.
-    const youtubeCard=document.createElement('a');
-    youtubeCard.className='movie youtube-catalog-card';
-    youtubeCard.href='https://cristorodriguez13517-maker.github.io/SERIES/';
-    youtubeCard.tabIndex=0;
-    youtubeCard.dataset.type='shortcut';
-    youtubeCard.dataset.banner = 'https://raw.githubusercontent.com/cristorodriguez13517-maker/INICIO/main/contenido-banner-sin-marco.jpg';
-    youtubeCard.dataset.title='+ CONTENIDO';
-    youtubeCard.dataset.overview='Abre el catálogo de series de YouTube.';
-    youtubeCard.setAttribute('aria-label','Más contenido: abrir catálogo de series de YouTube');
-    const youtubeArtwork=document.createElement('div');
-    youtubeArtwork.className='youtube-catalog-artwork';
-    youtubeArtwork.innerHTML='<svg viewBox="0 0 72 52" aria-hidden="true"><rect x="2" y="2" width="68" height="48" rx="12" fill="#f00"/><path d="M30 15v22l19-11z" fill="#fff"/></svg><span>+ CONTENIDO</span>';
-    youtubeCard.appendChild(youtubeArtwork);
-    grid.appendChild(youtubeCard);
-    youtubeCard.addEventListener('focus',()=>selectSeries(youtubeCard));
-    youtubeCard.addEventListener('click',event=>{
-        event.preventDefault();
-        location.href='https://cristorodriguez13517-maker.github.io/SERIES/';
-    });
-
     if(!seriesList.length){
         statusEl.hidden=false;
         statusEl.textContent='Todavía no hay series disponibles.';
