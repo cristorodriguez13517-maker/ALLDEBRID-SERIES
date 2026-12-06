@@ -2,6 +2,10 @@ name: Sincronizar lista de YouTube - SHARKTV SERIES
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "actualizar_youtube.py"
+      - ".github/workflows/sincronizar-youtube.yml"
   schedule:
     - cron: "42 * * * *"
 
