@@ -683,6 +683,7 @@ const searchButton=document.getElementById('search-button');
 const seriesId=new URLSearchParams(location.search).get('id');
 
 let seriesList=[];
+let youtubeVideos=[];
 let selectedSeries=null;
 let sharkVisibleSeries=null;
 let sharkLastFocusedSeriesRow=-1;
@@ -778,6 +779,13 @@ async function loadSeries(){
         if(!Array.isArray(data))throw new Error('series.json no es una lista');
 
         seriesList=data;
+        try{
+            const youtubeData=await readJson('youtube.json');
+            youtubeVideos=Array.isArray(youtubeData.videos)?youtubeData.videos:[];
+        }catch(youtubeError){
+            console.warn('La lista de YouTube aún no está sincronizada:',youtubeError);
+            youtubeVideos=[];
+        }
         renderSeries();
 
     }catch(error){
@@ -811,13 +819,50 @@ function renderSeries(){
         location.href='https://cristorodriguez13517-maker.github.io/SERIES/';
     });
 
-    if(!seriesList.length){
+    if(!seriesList.length&&!youtubeVideos.length){
         statusEl.hidden=false;
         statusEl.textContent='Todavía no hay series disponibles.';
         return;
     }
 
     statusEl.hidden=true;
+
+    youtubeVideos.forEach(video=>{
+        const videoId=String(video.id||'').trim();
+        if(!videoId)return;
+
+        const card=document.createElement('a');
+        card.className='movie youtube-video-card';
+        card.href='#';
+        card.tabIndex=0;
+        card.dataset.type='youtube';
+        card.dataset.videoId=videoId;
+        card.dataset.title=video.title||'Vídeo de YouTube';
+        card.dataset.logo='';
+        card.dataset.banner=video.thumbnail||('https://i.ytimg.com/vi/'+encodeURIComponent(videoId)+'/hqdefault.jpg');
+        card.dataset.overview=[video.channel,video.duration?'Duración: '+Math.round(Number(video.duration)/60)+' min':'','Se abrirá en SmartTube o YouTube'].filter(Boolean).join(' · ');
+        card.dataset.year='';
+        card.dataset.seasons='';
+        card.dataset.genres='YouTube';
+        card.dataset.age='';
+        card.dataset.quality='';
+
+        const img=document.createElement('img');
+        img.alt=card.dataset.title;
+        img.loading='lazy';
+        img.decoding='async';
+        img.draggable=false;
+        img.src=card.dataset.banner;
+        img.onerror=()=>img.style.visibility='hidden';
+
+        card.appendChild(img);
+        grid.appendChild(card);
+        card.addEventListener('focus',()=>selectSeries(card));
+        card.addEventListener('click',event=>{
+            event.preventDefault();
+            abrirVideoYoutube(videoId);
+        });
+    });
 
     seriesList.forEach(serie=>{
         const card=document.createElement('a');
@@ -1004,7 +1049,11 @@ header.style.backgroundImage=card.dataset.banner
         card.dataset.quality,
         card.dataset.age
     ].filter(Boolean).join(' | ');
-    appendVlcSourceIcon(details);
+    if(card.dataset.type==='youtube'){
+        details.textContent='YouTube · SmartTube';
+    }else{
+        appendVlcSourceIcon(details);
+    }
     headerInfo.appendChild(details);
 
     const overview=document.createElement('p');
@@ -1016,6 +1065,21 @@ header.style.backgroundImage=card.dataset.banner
 function openSeries(id){
     if(!id)return;
     location.href='series.html?id='+encodeURIComponent(id);
+}
+
+function abrirVideoYoutube(videoId){
+    const id=String(videoId||'').trim();
+    if(!id)return;
+    const url='https://www.youtube.com/watch?v='+encodeURIComponent(id);
+    // SmartTube registra el esquema vnd.youtube://. Si no hay una app que
+    // lo gestione, se abre la página normal de YouTube como alternativa.
+    let fallbackTimer=setTimeout(()=>{
+        if(!document.hidden)window.location.href=url;
+    },1400);
+    document.addEventListener('visibilitychange',()=>{
+        if(document.hidden)clearTimeout(fallbackTimer);
+    },{once:true});
+    window.location.href='vnd.youtube://'+encodeURIComponent(id);
 }
 
 function visibleSeries(){
@@ -1416,6 +1480,8 @@ document.addEventListener('keydown',event=>{
             event.preventDefault();
             if(card.dataset.type==='shortcut'){
                 location.href='https://cristorodriguez13517-maker.github.io/SERIES/';
+            }else if(card.dataset.type==='youtube'){
+                abrirVideoYoutube(card.dataset.videoId);
             }else{
                 openSeries(card.dataset.id);
             }
@@ -2030,6 +2096,32 @@ iniciar();
 #header-info .youtube-source-icon,
 #header-info .vlc-source-icon{
   display:none!important;
+}
+</style>
+
+<style id="alldebrid-series-youtube-playlist-cards">
+.movie-row .movie.youtube-video-card{
+  position:relative!important;
+  border-radius:12px!important;
+  overflow:hidden!important;
+}
+.movie-row .movie.youtube-video-card::after{
+  content:"YOUTUBE";
+  position:absolute;
+  left:7px;
+  bottom:7px;
+  padding:4px 7px;
+  border-radius:4px;
+  background:rgba(210,0,0,.92);
+  color:#fff;
+  font-size:10px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.4px;
+  pointer-events:none;
+}
+.movie-row .movie.youtube-video-card img{
+  object-fit:cover!important;
 }
 </style>
 
