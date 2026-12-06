@@ -348,8 +348,11 @@ def obtener_archivos(magnet_id):
                 magnet.get("files", [])
             )
 
-    print("No se encontraron archivos para el magnet:", magnet_id)
-    return []
+    # No confundir una respuesta incompleta de la API con un magnet vacío.
+    # El llamador marcará este magnet como no comprobado y conservará sus fichas.
+    raise RuntimeError(
+        f"AllDebrid no confirmó la respuesta del magnet {magnet_id}"
+    )
 
 
 def fecha_incorporacion(magnet):
@@ -1202,16 +1205,23 @@ def reparar_peliculas_existentes(peliculas):
                 if campo in pelicula:
                     nueva_ficha[campo] = pelicula[campo]
 
-            for campo in (
-                "poster",
-                "backdrop",
-                "logo"
-            ):
-                if pelicula.get("manual_" + campo):
-                    nueva_ficha[campo] = pelicula.get(
-                        campo,
-                        ""
-                    )
+            # Copiar cualquier campo marcado expresamente como manual,
+            # además de su valor visible (manual_title -> title, etc.).
+            for campo, valor in pelicula.items():
+                if not valor:
+                    continue
+
+                if campo.startswith("manual_"):
+                    destino = campo[len("manual_"):]
+                    nueva_ficha[campo] = valor
+                    if destino in pelicula:
+                        nueva_ficha[destino] = pelicula[destino]
+
+                elif campo.endswith("_manual"):
+                    destino = campo[:-7]
+                    nueva_ficha[campo] = valor
+                    if destino in pelicula:
+                        nueva_ficha[destino] = pelicula[destino]
 
             pelicula.clear()
             pelicula.update(nueva_ficha)
@@ -1458,6 +1468,15 @@ def main():
 
     magnets = obtener_magnets()
 
+    # Cero magnets listos no demuestra que todo el catálogo haya desaparecido:
+    # puede ser una respuesta vacía/transitoria o magnets aún procesándose.
+    # Se evita borrar todos los JSON por una única consulta sin resultados.
+    if not magnets and (peliculas or series or episodios):
+        raise SystemExit(
+            "AllDebrid no ha devuelto magnets listos. "
+            "Se conservan los catálogos existentes por seguridad."
+        )
+
     print("Magnets terminados:", len(magnets))
 
     if not magnets:
@@ -1607,8 +1626,9 @@ def main():
 
                         if not serie_existente.get("added_at"):
                             serie_existente["added_at"] = added_at
-                        # Usar siempre la clasificación recién confirmada en TMDB.
-                        serie_existente["genres"] = info.get("genres", [])
+                        # Respetar la clasificación manual si está marcada.
+                        if not serie_existente.get("manual_genres") and not serie_existente.get("genres_manual"):
+                            serie_existente["genres"] = info.get("genres", [])
 
                         series_cache[clave_serie] = serie_existente
 
