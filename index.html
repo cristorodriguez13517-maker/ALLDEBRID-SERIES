@@ -579,7 +579,7 @@ function iniciarPrecalentamientoTurnstile(){
         }
     };
     if(document.readyState==='loading'){
-        document.addEventListener('DOMContentLoaded',()=>setTimeout(calentar,700),{once:true});
+        document.addEventListener('DOMContentLoaded',()=>setTimeout(calentar,250),{once:true});
     }else{
         setTimeout(calentar,700);
     }
@@ -648,7 +648,7 @@ function programarPrecarga(tipo,registro,inmediata=false){
         obtenerEnlaceDirecto(tipo,registro).catch(error=>{
             console.warn('Precarga de enlace no completada:',error);
         });
-    },100);
+    },inmediata?0:50);
 }
 
 async function reproducirConWorker(tipo,registro){
