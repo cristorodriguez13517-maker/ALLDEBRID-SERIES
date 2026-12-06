@@ -1674,7 +1674,7 @@ iniciar();
   try{
    const list=read(),id=String(data.id||data.sourceUrl||data.title||Date.now());
    const key=REPO+'|'+id;
-   const item={id:key,title:data.title||'Contenido',poster:data.poster||'',logo:data.logo||'',url:data.player==='VLC'?(data.resumeUrl||''):(data.sourceUrl||data.resumeUrl||''),sourceUrl:data.sourceUrl||'',player:data.player||'VLC',repo:REPO,kind:data.kind||'movie',magnetId:data.magnetId||'',filePath:data.filePath||'',seriesId:data.seriesId||'',catalogId:data.catalogId||'',percent:0,updatedAt:Date.now()};
+   const item={id:key,title:data.title||'Contenido',poster:data.poster||'',backdrop:data.backdrop||'',logo:data.logo||'',url:data.player==='VLC'?(data.resumeUrl||''):(data.sourceUrl||data.resumeUrl||''),sourceUrl:data.sourceUrl||'',player:data.player||'VLC',repo:REPO,kind:data.kind||'movie',magnetId:data.magnetId||'',filePath:data.filePath||'',seriesId:data.seriesId||'',catalogId:data.catalogId||'',percent:0,updatedAt:Date.now()};
    const next=[item,...list.filter(x=>String(x.id)!==key)].slice(0,80);
    localStorage.setItem(KEY,JSON.stringify(next));
   }catch(e){console.warn('No se pudo guardar Seguir viendo:',e)}
@@ -1689,12 +1689,16 @@ iniciar();
   const title=(registro&&(registro.title_manual||registro.title||registro.name||registro.titulo||registro.file_name||registro.filename))||(epTitle&&epTitle.textContent)||(card&&card.dataset&&card.dataset.title)||(registro&&registro.file_path)||'Contenido AllDebrid';
   const poster=(registro&&(registro.poster_manual||registro.poster||registro.imagen))||(card&&card.dataset&&card.dataset.poster)||(registro&&registro.poster_url)||'';
   const logo=(registro&&(registro.logo_manual||registro.logo||registro.movie_logo))||(card&&card.dataset&&card.dataset.logo)||'';
+   const header=document.getElementById('header');
+   const bg=header?getComputedStyle(header).backgroundImage:'';
+   const bgMatch=bg.match(/url\(["']?(.*?)["']?\)/i);
+   const backdrop=(registro&&(registro.backdrop_manual||registro.backdrop||registro.backdrop_url||registro.backdrop_path||registro.backdropPath))||(card&&card.dataset&&(card.dataset.backdrop||card.dataset.backdropPath||card.dataset.backdropUrl))||(bgMatch&&bgMatch[1])||'';
   const seriesId=new URLSearchParams(location.search).get('id');
   const isDetail=/series\.html$/i.test(location.pathname)&&!!seriesId;
   const base=location.origin+'/ALLDEBRID-SERIES/';
   const resume=isDetail?base+'series.html?id='+encodeURIComponent(seriesId):base;
   const id=(registro&&(registro.tmdb_id||registro.id||registro.magnet_id))||title;
-  save({id:String(id)+'|'+String(registro&&registro.file_path||''),title,poster,logo,sourceUrl:'',player:'VLC',kind:tipo||'movie',resumeUrl:resume,magnetId:registro&&registro.magnet_id||'',filePath:registro&&registro.file_path||'',seriesId:seriesId||((tipo==='series')?String(registro&&(registro.tmdb_id||registro.id)||''):''),catalogId:card&&card.dataset&&card.dataset.id||''});
+  save({id:String(id)+'|'+String(registro&&registro.file_path||''),title,poster,backdrop,logo,sourceUrl:'',player:'VLC',kind:tipo||'movie',resumeUrl:resume,magnetId:registro&&registro.magnet_id||'',filePath:registro&&registro.file_path||'',seriesId:seriesId||((tipo==='series')?String(registro&&(registro.tmdb_id||registro.id)||''):''),catalogId:card&&card.dataset&&card.dataset.id||''});
  };
  
  })();
