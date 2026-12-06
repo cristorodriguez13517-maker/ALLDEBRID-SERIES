@@ -1,0 +1,44 @@
+{
+  "playlist_id": "PLAeNuSpPHAsk",
+  "playlist_title": "SERIES",
+  "playlist_url": "https://www.youtube.com/playlist?list=PLAeNuSpPHAsk",
+  "updated_at": "2026-12-06T01:39:41.107759+00:00",
+  "videos": [
+    {
+      "id": "aFdVfwICfO0",
+      "title": "Los dinosaurios (2026) S01E04 - Caída",
+      "url": "https://www.youtube.com/watch?v=aFdVfwICfO0",
+      "thumbnail": "https://i.ytimg.com/vi/aFdVfwICfO0/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhyIFEoPzAP&rs=AOn4CLB7oeKJaLa6_h_YQI2jmea_i8Ht1A",
+      "channel": "SharkTv",
+      "duration": 2673,
+      "playlist_index": null
+    },
+    {
+      "id": "zukv8IaCRJA",
+      "title": "Los dinosaurios (2026) S01E03 - Imperio",
+      "url": "https://www.youtube.com/watch?v=zukv8IaCRJA",
+      "thumbnail": "https://i.ytimg.com/vi/zukv8IaCRJA/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhdIGUoNDAP&rs=AOn4CLCWbm8z4qbMfHk5rtjxlKIsOfAPGQ",
+      "channel": "SharkTv",
+      "duration": 2670,
+      "playlist_index": null
+    },
+    {
+      "id": "PqVT3XdHHhM",
+      "title": "Los dinosaurios (2026) S01E2 - Expansíon",
+      "url": "https://www.youtube.com/watch?v=PqVT3XdHHhM",
+      "thumbnail": "https://i.ytimg.com/vi/PqVT3XdHHhM/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIGIoTTAP&rs=AOn4CLCQpuv3AyAv7SnY-1tmdXCj47B1Ig",
+      "channel": "SharkTv",
+      "duration": 2920,
+      "playlist_index": null
+    },
+    {
+      "id": "uoEfIVVSWVg",
+      "title": "Los dinosaurios (2026) S01E01 - Ascenso",
+      "url": "https://www.youtube.com/watch?v=uoEfIVVSWVg",
+      "thumbnail": "https://i.ytimg.com/vi/uoEfIVVSWVg/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIFkoQTAP&rs=AOn4CLDDgSOP3Gs6j4bqPKwAaaoOL8flDw",
+      "channel": "SharkTv",
+      "duration": 2906,
+      "playlist_index": null
+    }
+  ]
+}
