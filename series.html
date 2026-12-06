@@ -485,7 +485,6 @@ function obtenerEnlaceDirecto(tipo,registro){
     return trabajo;
 }
 function programarPrecarga(tipo,registro,inmediata=false){
-    if(registro?.youtube_video_id)return;
     if(!registro?.magnet_id||!registro?.file_path)return;
     const key=claveEnlace(tipo,registro);
     const actual=enlacesDirectosPreparados.get(key);
@@ -498,16 +497,6 @@ function programarPrecarga(tipo,registro,inmediata=false){
             console.warn('Precarga de enlace no completada:',error);
         });
     },100);
-}
-
-function abrirVideoYoutube(videoId){
-    const id=String(videoId||'').trim();
-    if(!id)return;
-    const url='https://www.youtube.com/watch?v='+encodeURIComponent(id);
-    const fallback='intent://www.youtube.com/watch?v='+encodeURIComponent(id)+
-        '#Intent;scheme=https;package=com.teamsmart.videomanager.tv;S.browser_fallback_url='+
-        encodeURIComponent(url)+';end';
-    window.location.href=fallback;
 }
 
 async function reproducirConWorker(tipo,registro){
@@ -926,19 +915,16 @@ function crearTemporada(temporada,index){
             currentSeasonIndex=index;
             currentEpisodeIndex=epIndex;
             updateSelected();
-            if(!ep.youtube_video_id)programarPrecarga('episode',ep,false);
+            programarPrecarga('episode',ep,false);
         });
-        item.addEventListener('pointerdown',()=>{
-            if(!ep.youtube_video_id)programarPrecarga('episode',ep,true);
-        });
+        item.addEventListener('pointerdown',()=>programarPrecarga('episode',ep,true));
 
         item.addEventListener('click',event=>{
             event.preventDefault();
             currentSeasonIndex=index;
             currentEpisodeIndex=epIndex;
             updateSelected();
-            if(ep.youtube_video_id)abrirVideoYoutube(ep.youtube_video_id);
-            else reproducirConWorker('episode',ep);
+            reproducirConWorker('episode',ep);
         });
 
         list.appendChild(item);
@@ -1025,77 +1011,13 @@ function mostrarTemporada(index){
 function openCurrentEpisode(){
     const ep=(episodeRecords[currentSeasonIndex]||[])[currentEpisodeIndex];
     if(!ep)return;
-    if(ep.youtube_video_id)abrirVideoYoutube(ep.youtube_video_id);
-    else reproducirConWorker('episode',ep);
-}
-
-/* FICHA DE SERIES PROCEDENTES DE LA LISTA DE YOUTUBE */
-async function loadYoutubeSeriesDetail(serie){
-    header.style.backgroundImage=serie.backdrop||serie.poster
-        ?'url("'+(serie.backdrop||serie.poster)+'")'
-        :'none';
-    header.classList.toggle('has-banner',!!(serie.backdrop||serie.poster));
-    headerInfo.replaceChildren();
-
-    const title=document.createElement('h1');
-    title.textContent=serie.title||'Serie de YouTube';
-    headerInfo.appendChild(title);
-
-    const details=document.createElement('div');
-    details.className='details';
-    details.textContent=[
-        (serie.seasons||[]).length+' '+((serie.seasons||[]).length===1?'temporada':'temporadas'),
-        (serie.episode_count||0)+' episodios',
-        'YouTube · SmartTube'
-    ].join(' | ');
-    headerInfo.appendChild(details);
-
-    const epTitle=document.createElement('h2');
-    epTitle.className='episode-title';
-    epTitle.id='episode-title';
-    headerInfo.appendChild(epTitle);
-
-    const overview=document.createElement('p');
-    overview.className='overview';
-    overview.id='episode-overview';
-    overview.textContent=serie.overview||'Episodios de la lista de YouTube.';
-    headerInfo.appendChild(overview);
-
-    grid.hidden=true;
-    document.getElementById('search-container').hidden=true;
-    container.replaceChildren();
-    seasonRows=[];
-    episodesBySeason=[];
-    episodeRecords=[];
-    selectedEpisodeItem=null;
-    const temporadas=normalizarTemporadas(serie.seasons||[]);
-    temporadas.forEach((t,i)=>crearTemporada(t,i));
-
-    if(!seasonRows.length){
-        statusEl.hidden=false;
-        statusEl.textContent='Todavía no hay episodios en esta serie de YouTube.';
-        return;
-    }
-    statusEl.hidden=true;
-    mostrarTemporada(0);
+    reproducirConWorker('episode',ep);
 }
 
 /* CARGAR DETALLE DE SERIE */
 
 async function loadSeriesDetail(){
     try{
-        if(seriesId.startsWith('youtube-')){
-            const youtubeData=await readJson('youtube.json');
-            const youtubeSerie=(youtubeData.series||[]).find(x=>String(x.id)===String(seriesId));
-            if(!youtubeSerie){
-                statusEl.hidden=false;
-                statusEl.textContent='No se encontró la serie de YouTube.';
-                return;
-            }
-            await loadYoutubeSeriesDetail(youtubeSerie);
-            return;
-        }
-
         const [series,episodeData]=await Promise.all([
             readJson('series.json'),
             readJson('episodios.json')
