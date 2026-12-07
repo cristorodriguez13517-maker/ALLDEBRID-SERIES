@@ -2,8 +2,6 @@ name: Actualizar catalogo SHARKTV SERIES
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "27 * * * *"
 
 permissions:
   contents: write
