@@ -590,8 +590,7 @@ function qualityOf(s){
     return s.quality_manual||s.quality||'';
 }
 
-/* ABRIR EN EL REPRODUCTOR NATIVO SHARKTV.
-   La APK solo admite HTTPS: normalizar enlaces HTTP del resolvedor antes de enviarlos. */
+/* ABRIR EL ENLACE DIRECTAMENTE EN VLC-ANDROID O EN EL REPRODUCTOR NATIVO SHARKTV. */
 function abrirVLC(url){
  if(!url){alert('No hay enlace directo disponible.');return}
  try{
@@ -599,21 +598,17 @@ function abrirVLC(url){
   if(u.protocol==='http:')u.protocol='https:';
   if(u.protocol!=='https:'||!u.hostname||u.username||u.password)throw new Error('Enlace de reproducción no válido');
   if(window.SharkAndroid&&typeof window.SharkAndroid.play==='function'){
-   const area=document.getElementById('title')||document.getElementById('header-info')||document.getElementById('info');
-   const logo=area?area.querySelector('img'):null;
-   const heading=area?area.querySelector('h1'):null;
-   const title=(logo&&logo.alt)||(heading&&heading.textContent)||(area&&(area.innerText||area.textContent))||document.title||'SHARKTV';
    window.SharkAndroid.play(u.href);
    return;
   }
   if(/Android/i.test(navigator.userAgent)){
-   const fallback=encodeURIComponent(u.href);
+   const fallback=encodeURIComponent('https://play.google.com/store/apps/details?id=org.videolan.vlc');
    const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
    window.location.href=intent;
   }else{
    window.open(u.href,'_blank','noopener');
   }
- }catch(e){console.error('No se pudo iniciar la reproducción:',e);alert(e.message||'No se pudo enviar el enlace al reproductor.')}
+ }catch(e){console.error('No se pudo iniciar la reproducción:',e);alert(e.message||'No se pudo enviar el enlace a VLC.')}
 }
 
 
