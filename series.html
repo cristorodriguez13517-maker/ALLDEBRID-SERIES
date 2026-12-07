@@ -910,7 +910,7 @@ function crearTemporada(temporada,index){
             currentSeasonIndex=index;
             currentEpisodeIndex=epIndex;
             updateSelected();
-            programarPrecarga('episode',ep,false);
+            programarPrecarga('episode',ep,true);
         });
         item.addEventListener('pointerdown',()=>programarPrecarga('episode',ep,true));
 
