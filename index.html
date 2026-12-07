@@ -648,7 +648,7 @@ function programarPrecarga(tipo,registro,inmediata=false){
         obtenerEnlaceDirecto(tipo,registro).catch(error=>{
             console.warn('Precarga de enlace no completada:',error);
         });
-    },inmediata?0:350);
+    },inmediata?0:650);
 }
 
 async function reproducirConWorker(tipo,registro){
@@ -939,7 +939,7 @@ function selectSeries(card){
     clearTimeout(window.__sharkHeaderUpdateTimer);
     window.__sharkHeaderUpdateTimer=setTimeout(()=>{
         if(selectedSeries===card)renderSeriesHeader(card);
-    },320);
+    },550);
 }
 
 function appendVlcSourceIcon(target){
