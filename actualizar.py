@@ -616,6 +616,58 @@ def fecha_resultado(item, tipo):
     )
 
 
+# Cache para no repetir consultas de títulos alternativos durante una ejecución.
+TMDB_TITULOS_CACHE = {}
+
+
+def titulos_alternativos_tmdb(item, tipo):
+    """Devuelve títulos oficiales/localizados de una ficha de TMDB."""
+    tmdb_id = item.get("id")
+    if not tmdb_id:
+        return []
+
+    clave = (tipo, str(tmdb_id))
+    if clave in TMDB_TITULOS_CACHE:
+        return TMDB_TITULOS_CACHE[clave]
+
+    nombres = []
+    endpoint = (
+        f"/movie/{tmdb_id}/alternative_titles"
+        if tipo == "movie"
+        else f"/tv/{tmdb_id}/alternative_titles"
+    )
+    campo = "titles" if tipo == "movie" else "results"
+
+    try:
+        datos = tmdb_get(endpoint)
+        for entrada in datos.get(campo, []):
+            if isinstance(entrada, dict):
+                titulo = entrada.get("title") or entrada.get("name")
+                if titulo:
+                    nombres.append(titulo)
+    except Exception as error:
+        print("No se pudieron consultar títulos alternativos TMDB:", error)
+
+    # Las traducciones incluyen el título localizado en cada idioma.
+    try:
+        traducciones = tmdb_get(f"/{tipo}/{tmdb_id}/translations")
+        for entrada in traducciones.get("translations", []):
+            datos_idioma = entrada.get("data", {})
+            if not isinstance(datos_idioma, dict):
+                continue
+            titulo = datos_idioma.get("title") or datos_idioma.get("name")
+            if titulo:
+                nombres.append(titulo)
+    except Exception as error:
+        print("No se pudieron consultar traducciones TMDB:", error)
+
+    resultado = list(dict.fromkeys(
+        str(nombre).strip() for nombre in nombres if str(nombre).strip()
+    ))
+    TMDB_TITULOS_CACHE[clave] = resultado
+    return resultado
+
+
 def puntuar_resultado(titulo_busqueda, item, tipo, anio=None):
     if tipo == "movie":
         nombres = [
@@ -627,6 +679,10 @@ def puntuar_resultado(titulo_busqueda, item, tipo, anio=None):
             item.get("name", ""),
             item.get("original_name", "")
         ]
+
+    # Comparar también los títulos alternativos y todas las traducciones
+    # que TMDB tenga registradas, no solo el idioma de la búsqueda.
+    nombres.extend(titulos_alternativos_tmdb(item, tipo))
 
     puntuacion = max(
         [
@@ -641,19 +697,20 @@ def puntuar_resultado(titulo_busqueda, item, tipo, anio=None):
     if fecha and len(fecha) >= 4 and fecha[:4].isdigit():
         anio_resultado = int(fecha[:4])
 
+    # El año confirma una coincidencia de título; nunca identifica una obra
+    # por sí solo. Una diferencia grande descarta el resultado.
     if anio and anio_resultado:
         diferencia = abs(anio - anio_resultado)
-
         if diferencia > 1:
             return 0.0
-
-        if diferencia == 1:
+        if diferencia == 0:
+            puntuacion += 0.08
+        else:
             puntuacion -= 0.08
-
     elif anio and not anio_resultado:
         puntuacion -= 0.05
 
-    return puntuacion
+    return min(puntuacion, 1.0)
 
 
 def buscar_tmdb(titulo, tipo, anio=None):
@@ -664,31 +721,23 @@ def buscar_tmdb(titulo, tipo, anio=None):
     )
 
     consultas = []
-
     if anio:
         consultas.append(
             {"year": anio}
             if tipo == "movie"
             else {"first_air_date_year": anio}
         )
-
     consultas.append({})
 
     todos = {}
-
     for extras in consultas:
         parametros = {
             "query": titulo,
             "include_adult": "false",
             **extras
         }
-
         try:
-            resultados = tmdb_get(
-                endpoint,
-                parametros
-            ).get("results", [])
-
+            resultados = tmdb_get(endpoint, parametros).get("results", [])
         except Exception as error:
             print("Error consultando TMDB:", error)
             continue
@@ -699,15 +748,8 @@ def buscar_tmdb(titulo, tipo, anio=None):
 
     mejor = None
     mejor_puntuacion = 0.0
-
     for item in todos.values():
-        puntuacion = puntuar_resultado(
-            titulo,
-            item,
-            tipo,
-            anio
-        )
-
+        puntuacion = puntuar_resultado(titulo, item, tipo, anio)
         if puntuacion > mejor_puntuacion:
             mejor = item
             mejor_puntuacion = puntuacion
@@ -719,7 +761,6 @@ def buscar_tmdb(titulo, tipo, anio=None):
             "| puntuacion:",
             round(mejor_puntuacion, 3)
         )
-
         return None
 
     print(
@@ -728,7 +769,6 @@ def buscar_tmdb(titulo, tipo, anio=None):
         "| puntuacion:",
         round(mejor_puntuacion, 3)
     )
-
     return mejor
 
 
@@ -747,29 +787,16 @@ def buscar_tmdb_candidatos(candidatos, tipo, anio=None):
             anio or "no indicado"
         )
 
-        resultado = buscar_tmdb(
-            titulo,
-            tipo,
-            anio
-        )
-
+        resultado = buscar_tmdb(titulo, tipo, anio)
         if not resultado:
             continue
 
-        puntuacion = puntuar_resultado(
-            titulo,
-            resultado,
-            tipo,
-            anio
-        )
-
+        puntuacion = puntuar_resultado(titulo, resultado, tipo, anio)
         if puntuacion > mejor_puntuacion:
             mejor = resultado
             mejor_puntuacion = puntuacion
 
     return mejor
-
-
 def imagen(ruta, tamano="w780"):
     return IMAGE + tamano + ruta if ruta else ""
 
