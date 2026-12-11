@@ -499,24 +499,40 @@ function programarPrecarga(tipo,registro,inmediata=false){
     },100);
 }
 
-async function reproducirConWorker(tipo,registro){
-    if(reproduccionEnCurso) return;
-    const magnetId=String(registro?.magnet_id||'');
-    const filePath=String(registro?.file_path||'');
-    if(!/^\d+$/.test(magnetId)||!filePath){alert('Este episodio no tiene un archivo disponible en AllDebrid.');return;}
-    statusEl.hidden=false;
-    statusEl.textContent='Verificando seguridad y preparando reproducción…';
+function reproducirConWorker(tipo,registro){
+    if(reproduccionEnCurso)return;
+    const url=String(
+        registro?.stream_url_manual||
+        registro?.stream_url||
+        registro?.url||
+        registro?.direct_url||
+        registro?.play_url||
+        ''
+    ).trim();
+    if(!url){
+        alert('Este contenido no tiene un enlace directo disponible en el catálogo.');
+        return;
+    }
+    let enlace;
+    try{
+        enlace=new URL(url);
+        if(!['https:','http:'].includes(enlace.protocol)||enlace.username||enlace.password){
+            throw new Error('Enlace no válido');
+        }
+    }catch(error){
+        alert('El enlace directo del catálogo no es válido.');
+        return;
+    }
     reproduccionEnCurso=true;
     try{
-        const url=await obtenerEnlaceDirecto(tipo,registro);
-        if(window.__sharkRecordWorker)window.__sharkRecordWorker(tipo,registro,url);
-        abrirVLC(url);
-    }catch(error){console.error('Error de reproducción:',error);alert(error.message||'No se pudo iniciar la reproducción.');}
-    finally{
+        if(window.__sharkRecordWorker)window.__sharkRecordWorker(tipo,registro,enlace.href);
+        abrirVLC(enlace.href);
+    }catch(error){
+        console.error('Error al abrir VLC:',error);
+        alert(error.message||'No se pudo abrir VLC.');
+    }finally{
         reproduccionEnCurso=false;
-        statusEl.hidden=true;
-        if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
-        }
+    }
 }
 
 
