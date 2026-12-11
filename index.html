@@ -2087,3 +2087,13 @@ iniciar();
 
 
 
+
+
+<style id="SHARKTV_POSTER_LAYER_FIX">
+/* Mantener el degradado de la cabecera detrás del catálogo; no altera las imágenes ni sus dimensiones. */
+.header{z-index:0!important}
+.header::before,.header:before{z-index:0!important}
+.header-info{z-index:2!important}
+.content{position:relative!important;z-index:2!important}
+.movie-row,#movie-row,#series-grid{position:relative!important;z-index:3!important}
+</style>
