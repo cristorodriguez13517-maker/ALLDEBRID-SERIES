@@ -589,7 +589,7 @@ function iniciarPrecalentamientoTurnstile(){
         }
     });
 }
-iniciarPrecalentamientoTurnstile();
+
 
 // Turnstile se solicita únicamente al reproducir o al iniciar una acción explícita.
 
@@ -1157,9 +1157,9 @@ function crearTemporada(temporada,index){
             currentSeasonIndex=index;
             currentEpisodeIndex=epIndex;
             updateSelected();
-            programarPrecarga('episode',ep,false);
+            
         });
-        item.addEventListener('pointerdown',()=>programarPrecarga('episode',ep,true));
+        
 
         item.addEventListener('click',event=>{
             event.preventDefault();
