@@ -935,10 +935,15 @@ function filterSeries(){
 }
 
 function updateCatalogViewport(card){
-    // No convertir toda la cuadrícula en un contenedor de una sola fila:
-    // dejamos que el navegador desplace la página hasta la tarjeta enfocada.
     if(!card || card.hidden)return;
-    card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+    // Evitar scrollIntoView y recálculos de página en cada pulsación del mando.
+    // Solo desplazar cuando la tarjeta realmente queda fuera de la pantalla.
+    const rect=card.getBoundingClientRect();
+    const margin=12;
+    if(rect.top < margin || rect.bottom > window.innerHeight-margin ||
+       rect.left < margin || rect.right > window.innerWidth-margin){
+        card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+    }
 }
 function selectSeries(card){
     if(!card || card.hidden)return;
@@ -949,10 +954,12 @@ function selectSeries(card){
         card.classList.add('selected');
     }
 
+    // Mantener la navegación del mando ligera: actualizar el banner cuando
+    // el usuario deja de moverse, no mientras recorre rápidamente las carátulas.
     clearTimeout(window.__sharkHeaderUpdateTimer);
     window.__sharkHeaderUpdateTimer=setTimeout(()=>{
         if(selectedSeries===card)renderSeriesHeader(card);
-    },320);
+    },500);
 }
 
 function appendVlcSourceIcon(target){
@@ -1048,7 +1055,8 @@ function gridColumns(){
 
 function focusSeries(card){
     if(!card || card.hidden)return;
-    document.querySelectorAll('.shark-no-initial-frame').forEach(el=>el.classList.remove('shark-no-initial-frame'));
+    const initialFrame=document.querySelector('.shark-no-initial-frame');
+    if(initialFrame)initialFrame.classList.remove('shark-no-initial-frame');
     card.focus({preventScroll:true});
     selectSeries(card);
 }
@@ -2096,4 +2104,14 @@ iniciar();
 .header-info{z-index:2!important}
 .content{position:relative!important;z-index:2!important}
 .movie-row,#movie-row,#series-grid{position:relative!important;z-index:3!important}
+</style>
+
+
+<style id="sharktv-firetv-navigation-performance">
+/* Fire TV: no crear una capa GPU independiente por cada póster.
+   El foco sigue cambiando al instante; el banner se actualiza al terminar el movimiento. */
+.movie-row .movie{
+  transform:none!important;
+  backface-visibility:visible!important;
+}
 </style>
