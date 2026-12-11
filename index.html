@@ -959,7 +959,7 @@ function selectSeries(card){
     clearTimeout(window.__sharkHeaderUpdateTimer);
     window.__sharkHeaderUpdateTimer=setTimeout(()=>{
         if(selectedSeries===card)renderSeriesHeader(card);
-    },850);
+    },500);
 }
 
 function appendVlcSourceIcon(target){
@@ -1057,11 +1057,8 @@ function focusSeries(card){
     if(!card || card.hidden)return;
     const initialFrame=document.querySelector('.shark-no-initial-frame');
     if(initialFrame)initialFrame.classList.remove('shark-no-initial-frame');
-    if(document.activeElement!==card){
-        card.focus({preventScroll:true});
-    }else{
-        selectSeries(card);
-    }
+    card.focus({preventScroll:true});
+    selectSeries(card);
 }
 
 function selectFirstSearchResult(){const card=visibleSeries()[0];if(!card)return;searchInput.classList.remove('active');searchInput.blur();focusSeries(card);}
@@ -1998,7 +1995,7 @@ iniciar();
   window.addEventListener('load',schedule,{once:true});
   const observer=new MutationObserver(schedule);
   function start(){
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
     schedule();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
@@ -2120,19 +2117,11 @@ iniciar();
 </style>
 
 
-<style id="sharktv-alldebrid-black-band-and-firetv-final">
-/* El fundido vertical del banner estaba cayendo sobre la zona de las carátulas.
-   Se conserva el sombreado lateral para el texto, pero se elimina el fundido negro inferior. */
+<style id="sharktv-banner-gradient-only-no-poster-changes">
+/* Solo se ajusta la sombra del banner: sin fundido negro inferior.
+   No se modifican las tarjetas, las imágenes, sus medidas ni object-fit. */
 .header.has-banner::before,
 .header.has-banner:before{
-  background:linear-gradient(to right,rgba(0,0,0,.88) 0%,rgba(0,0,0,.42) 34%,transparent 72%)!important;
+  background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.52) 38%,transparent 78%)!important;
 }
-/* Asegurar que la cuadrícula y las imágenes siempre se pinten por delante del banner. */
-.content{position:relative!important;z-index:20!important;isolation:isolate!important}
-.movie-row,#movie-row,#series-grid{position:relative!important;z-index:21!important}
-.movie-row .movie,#movie-row .movie,#series-grid .movie{position:relative!important;z-index:1!important}
-.movie-row .movie img,#movie-row .movie img,#series-grid .movie img{position:relative!important;z-index:1!important}
-/* Sin animaciones ni transformaciones de tarjeta durante el foco del mando. */
-.movie-row .movie{transition:none!important;backface-visibility:visible!important}
-.movie-row .movie img{transition:none!important}
 </style>
