@@ -463,6 +463,10 @@ def limpiar_titulo(texto):
     for patron in patrones:
         texto = re.sub(patron, " ", texto)
 
+    # Retirar grupos de distribución al final del nombre (p. ej. -FGT).
+    # No forman parte del título y provocan falsos rechazos en TMDB.
+    texto = re.sub(r"(?i)[._-](?:FGT|YIFY|YTS|RARBG|SPARKS|EVO|PSA|ION10|GECKOS|FLUX|NTB|AMIABLE|DON|ETHEL|TGX)\s*$", " ", texto)
+
     # Retirar identificadores habituales de uploader al final del nombre.
     texto = re.sub(r"(?i)\s+by[a-z0-9_-]+\s*$", " ", texto)
     texto = re.sub(r"[._]+", " ", texto)
