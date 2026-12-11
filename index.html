@@ -935,15 +935,10 @@ function filterSeries(){
 }
 
 function updateCatalogViewport(card){
+    // No convertir toda la cuadrícula en un contenedor de una sola fila:
+    // dejamos que el navegador desplace la página hasta la tarjeta enfocada.
     if(!card || card.hidden)return;
-    // Evitar scrollIntoView y recálculos de página en cada pulsación del mando.
-    // Solo desplazar cuando la tarjeta realmente queda fuera de la pantalla.
-    const rect=card.getBoundingClientRect();
-    const margin=12;
-    if(rect.top < margin || rect.bottom > window.innerHeight-margin ||
-       rect.left < margin || rect.right > window.innerWidth-margin){
-        card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
-    }
+    card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
 }
 function selectSeries(card){
     if(!card || card.hidden)return;
@@ -954,12 +949,10 @@ function selectSeries(card){
         card.classList.add('selected');
     }
 
-    // Mantener la navegación del mando ligera: actualizar el banner cuando
-    // el usuario deja de moverse, no mientras recorre rápidamente las carátulas.
     clearTimeout(window.__sharkHeaderUpdateTimer);
     window.__sharkHeaderUpdateTimer=setTimeout(()=>{
         if(selectedSeries===card)renderSeriesHeader(card);
-    },500);
+    },320);
 }
 
 function appendVlcSourceIcon(target){
@@ -1055,8 +1048,7 @@ function gridColumns(){
 
 function focusSeries(card){
     if(!card || card.hidden)return;
-    const initialFrame=document.querySelector('.shark-no-initial-frame');
-    if(initialFrame)initialFrame.classList.remove('shark-no-initial-frame');
+    document.querySelectorAll('.shark-no-initial-frame').forEach(el=>el.classList.remove('shark-no-initial-frame'));
     card.focus({preventScroll:true});
     selectSeries(card);
 }
@@ -2094,35 +2086,4 @@ iniciar();
 
 
 
-
-
-
-<style id="SHARKTV_POSTER_LAYER_FIX">
-/* Mantener el degradado de la cabecera detrás del catálogo; no altera las imágenes ni sus dimensiones. */
-.header{z-index:0!important}
-.header::before,.header:before{z-index:0!important}
-.header-info{z-index:2!important}
-.content{position:relative!important;z-index:2!important}
-.movie-row,#movie-row,#series-grid{position:relative!important;z-index:3!important}
-</style>
-
-
-<style id="sharktv-firetv-navigation-performance">
-/* Fire TV: no crear una capa GPU independiente por cada póster.
-   El foco sigue cambiando al instante; el banner se actualiza al terminar el movimiento. */
-.movie-row .movie{
-  transform:none!important;
-  backface-visibility:visible!important;
-}
-</style>
-
-
-<style id="sharktv-banner-gradient-only-no-poster-changes">
-/* Solo se ajusta la sombra del banner: sin fundido negro inferior.
-   No se modifican las tarjetas, las imágenes, sus medidas ni object-fit. */
-.header.has-banner::before,
-.header.has-banner:before{
-  background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.52) 38%,transparent 78%)!important;
-}
-</style>
 
