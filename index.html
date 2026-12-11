@@ -771,6 +771,32 @@ function abrirVLC(url){
 }
 
 
+/* FECHA DE INCORPORACIÓN EN ALLDEBRID */
+
+function fechaOrden(item){
+    const campos = [
+        'added_at',
+        'addedAt',
+        'date_added',
+        'dateAdded',
+        'created_at',
+        'createdAt',
+        'added_date',
+        'magnet_date',
+        'imported_at',
+        'published_at'
+    ];
+
+    for(const campo of campos){
+        if(!item[campo])continue;
+        const fecha = new Date(item[campo]).getTime();
+        if(!Number.isNaN(fecha))return fecha;
+    }
+
+    return 0;
+}
+
+
 /* CARGAR CATÁLOGO DE SERIES */
 
 async function loadSeries(){
@@ -779,7 +805,7 @@ async function loadSeries(){
 
         if(!Array.isArray(data))throw new Error('series.json no es una lista');
 
-        seriesList=data;
+        seriesList=data.slice().sort((a,b)=>fechaOrden(b)-fechaOrden(a));
         renderSeries();
 
     }catch(error){
