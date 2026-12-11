@@ -935,23 +935,10 @@ function filterSeries(){
 }
 
 function updateCatalogViewport(card){
-    const row=card&&card.closest('.movie-row');
-    if(!row)return;
-    const cards=Array.from(row.querySelectorAll('.movie:not([hidden])'));
-    if(!cards.length)return;
-    const first=cards[0];
-    const rowHeight=first.getBoundingClientRect().height;
-    row.style.setProperty('--shark-row-height',rowHeight+'px');
-    row.style.height='var(--shark-row-height)';
-    row.style.maxHeight='var(--shark-row-height)';
-    row.style.overflowY='hidden';
-    row.style.overflowX='visible';
-    const columns=Math.max(1,getComputedStyle(row).gridTemplateColumns.split(' ').filter(Boolean).length);
-    const index=cards.indexOf(card);
-    if(index<0)return;
-    const targetRow=Math.floor(index/columns);
-    const offset=card.getBoundingClientRect().top-first.getBoundingClientRect().top;
-    row.scrollTop=offset;
+    // No convertir toda la cuadrícula en un contenedor de una sola fila:
+    // dejamos que el navegador desplace la página hasta la tarjeta enfocada.
+    if(!card || card.hidden)return;
+    card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
 }
 function selectSeries(card){
     if(!card || card.hidden)return;
@@ -1868,6 +1855,7 @@ iniciar();
 <script id="sharktv-mobile-first-row-fade-script">
 (function(){
  const mq=window.matchMedia('(max-width:600px) and (orientation:portrait)');
+ if(!mq.matches)return;
  let raf=0, observer=null, bound=new WeakSet();
  function getRows(){
   return Array.from(document.querySelectorAll('#movie-row, #series-grid, .movie-row'));
