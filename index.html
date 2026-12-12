@@ -924,8 +924,15 @@ function filterSeries(){
             card.dataset.overview,
             card.dataset.id
         ].join(' '));
-        const matches=!query||searchableText.includes(query);
+        const matches=!!query&&searchableText.includes(query);
         card.hidden=!matches;
+        if(matches){
+            card.style.removeProperty('display');
+            card.removeAttribute('aria-hidden');
+        }else{
+            card.style.setProperty('display','none','important');
+            card.setAttribute('aria-hidden','true');
+        }
         if(matches&&!firstMatch)firstMatch=card;
     });
 
@@ -1523,15 +1530,18 @@ async function iniciar(){
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
             grid.querySelectorAll('.movie.selected').forEach(card=>card.classList.remove('selected'));
             selectedSeries=null;
-            const cards=Array.from(grid.querySelectorAll('.movie:not([hidden])'));
-            cards.forEach((card,index)=>{
-                card.classList.toggle('shark-row-hidden',Math.floor(index/gridColumns())!==0);
-                card.classList.remove('selected');
+            const cards=Array.from(grid.querySelectorAll('.movie'));
+            cards.forEach(card=>{
+                card.hidden=true;
+                card.style.setProperty('display','none','important');
+                card.setAttribute('aria-hidden','true');
+                card.classList.remove('shark-row-hidden','selected');
             });
             grid.dataset.visibleRow='0';
             selectedSeries=null;
-            const firstContent=cards.find(card=>card.dataset.type!=='shortcut');
-            if(firstContent)renderSeriesHeader(firstContent);
+            if(headerInfo)headerInfo.replaceChildren();
+            header.style.backgroundImage='none';
+            statusEl.hidden=true;
         }));
     }
 }
