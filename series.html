@@ -1452,3 +1452,28 @@ iniciar();
 
 </body>
 </html>
+
+
+<style id="sharktv-firetv-card-size-final">
+/* Fire TV landscape: medidas físicas de INICIO > Seguir viendo, incluidas las tarjetas + CONTENIDO. */
+@media screen and (orientation:landscape) and (pointer:coarse){
+ .movie-row .movie,
+ .movie-row .movie.youtube-catalog-card{
+  box-sizing:border-box!important;
+  flex:0 0 130px!important;
+  width:130px!important;min-width:130px!important;max-width:130px!important;
+  height:180px!important;min-height:180px!important;max-height:180px!important;
+  aspect-ratio:130/180!important;
+ }
+ .movie-row .movie img{
+  display:block!important;box-sizing:border-box!important;
+  width:130px!important;min-width:130px!important;max-width:130px!important;
+  height:180px!important;min-height:180px!important;max-height:180px!important;
+  object-fit:cover!important;object-position:center!important;
+ }
+ .movie-row .movie.youtube-catalog-card .youtube-catalog-artwork{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+ }
+}
+</style>
