@@ -2155,22 +2155,49 @@ iniciar();
 
 
 <style id="sharktv-final-poster-parity-responsive">
-/* Mantener las dimensiones originales de cada catálogo. Solo conservar separación y marco de selección. */
+/* Mantener dimensiones propias del catálogo y corregir únicamente el estado de selección. */
 .movie-row{
   column-gap:13px!important;
   row-gap:13px!important;
   gap:13px!important;
 }
+/* Póster normal: un único marco rojo, sin escalado al seleccionar. */
 .movie-row .movie img{
   border:3px solid transparent!important;
+  transform:none!important;
+}
+.movie-row .movie.selected,
+.movie-row .movie:focus-visible{
+  transform:none!important;
 }
 .movie-row .movie.selected img,
 .movie-row .movie:focus-visible img{
   border:3px solid #e50914!important;
+  outline:none!important;
+  transform:none!important;
+}
+/* + CONTENIDO: el marco va solo en la tarjeta exterior, nunca también en el dibujo interior. */
+.movie-row .movie.youtube-catalog-card{
+  transform:none!important;
+}
+.movie-row .movie.youtube-catalog-card.selected,
+.movie-row .movie.youtube-catalog-card:focus-visible{
+  border:3px solid #e50914!important;
+  outline:none!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.movie-row .movie.youtube-catalog-card .youtube-catalog-artwork{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  transform:none!important;
 }
 .movie-row .movie.youtube-catalog-card.selected .youtube-catalog-artwork,
 .movie-row .movie.youtube-catalog-card:focus-visible .youtube-catalog-artwork{
-  outline:3px solid #e50914!important;
-  outline-offset:-3px!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  transform:none!important;
 }
 </style>
