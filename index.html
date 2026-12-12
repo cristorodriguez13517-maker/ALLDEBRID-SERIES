@@ -1421,8 +1421,11 @@ searchInput.addEventListener('compositionend', filterSeries);
     document.addEventListener('keydown',function(event){
         if(!searchInput.classList.contains('active')) return;
         const code = event.keyCode || event.which;
-        if(imeComposing || event.isComposing || code === 229 || event.key === 'Process'){
-            // La tecla ENTER del IME solo confirma el texto; no debe seleccionar ni cerrar el buscador.
+        const composing = imeComposing || event.isComposing || code === 229 || event.key === 'Process';
+        const enter = event.key === 'Enter' || code === 13 || code === 23;
+        // No bloquear las teclas que escriben texto durante la composición del teclado.
+        // Solo reservar ENTER para que confirme el texto sin seleccionar una carátula.
+        if(composing && enter){
             event.preventDefault();
             event.stopImmediatePropagation();
         }
