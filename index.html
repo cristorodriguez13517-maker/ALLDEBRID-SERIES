@@ -914,7 +914,7 @@ function filterSeries(){
     const cards=[...grid.querySelectorAll('.movie')];
     let firstMatch=null;
 
-    cards.forEach(card=>{
+    cards.forEach((card,index) => {
         const searchableText=normalizarBusqueda([
             card.dataset.title,
             card.dataset.year,
@@ -924,7 +924,7 @@ function filterSeries(){
             card.dataset.overview,
             card.dataset.id
         ].join(' '));
-        const matches = query ? searchableText.includes(query) : !searchInput.classList.contains('active');
+        const matches = query ? searchableText.includes(query)  : (!searchInput.classList.contains('active') || index < gridColumns());
         card.hidden=!matches;
         if(matches){
             card.style.removeProperty('display');
@@ -1382,13 +1382,7 @@ function openSearch(){
     searchInput.classList.add('active');
     searchInput.focus();
     filterSeries();
-    grid.querySelectorAll('.movie').forEach(card=>{
-        card.hidden=true;
-        card.style.setProperty('display','none','important');
-        card.setAttribute('aria-hidden','true');
-        card.classList.remove('selected');
-    });
-    sharkVisibleSeries=[];
+
 }
 
 function closeSearch(){
