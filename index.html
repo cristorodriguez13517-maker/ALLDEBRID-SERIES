@@ -2535,3 +2535,74 @@ iniciar();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+
+<style id="sharktv-portrait-plus-content-artwork-fix">
+@media screen and (max-width:600px) and (orientation:portrait){
+  #movie-row>.movie.youtube-catalog-card,
+  #series-grid>.movie.youtube-catalog-card,
+  .movie-row>.movie.youtube-catalog-card,
+  #movie-row>.movie[data-type="shortcut"],
+  #series-grid>.movie[data-type="shortcut"],
+  .movie-row>.movie[data-type="shortcut"]{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    position:relative!important;
+    overflow:hidden!important;
+  }
+  #movie-row>.movie.youtube-catalog-card .youtube-catalog-artwork,
+  #series-grid>.movie.youtube-catalog-card .youtube-catalog-artwork,
+  .movie-row>.movie.youtube-catalog-card .youtube-catalog-artwork,
+  #movie-row>.movie[data-type="shortcut"] .youtube-catalog-artwork,
+  #series-grid>.movie[data-type="shortcut"] .youtube-catalog-artwork,
+  .movie-row>.movie[data-type="shortcut"] .youtube-catalog-artwork{
+    position:absolute!important;
+    inset:0!important;
+    z-index:1!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:12px!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    padding:12px 6px!important;
+    background:radial-gradient(ellipse at center,#343434 0%,#111 72%,#080808 100%)!important;
+    text-align:center!important;
+  }
+  #movie-row>.movie.youtube-catalog-card .youtube-catalog-artwork svg,
+  #series-grid>.movie.youtube-catalog-card .youtube-catalog-artwork svg,
+  .movie-row>.movie.youtube-catalog-card .youtube-catalog-artwork svg,
+  #movie-row>.movie[data-type="shortcut"] .youtube-catalog-artwork svg,
+  #series-grid>.movie[data-type="shortcut"] .youtube-catalog-artwork svg,
+  .movie-row>.movie[data-type="shortcut"] .youtube-catalog-artwork svg{
+    display:block!important;
+    flex:0 0 auto!important;
+    width:58%!important;
+    max-width:84px!important;
+    height:auto!important;
+    object-fit:contain!important;
+    filter:drop-shadow(0 3px 8px #000)!important;
+  }
+  #movie-row>.movie.youtube-catalog-card .youtube-catalog-artwork span,
+  #series-grid>.movie.youtube-catalog-card .youtube-catalog-artwork span,
+  .movie-row>.movie.youtube-catalog-card .youtube-catalog-artwork span,
+  #movie-row>.movie[data-type="shortcut"] .youtube-catalog-artwork span,
+  #series-grid>.movie[data-type="shortcut"] .youtube-catalog-artwork span,
+  .movie-row>.movie[data-type="shortcut"] .youtube-catalog-artwork span{
+    display:block!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    margin:0!important;
+    color:#fff!important;
+    font-size:clamp(10px,3vw,14px)!important;
+    line-height:1.2!important;
+    font-weight:800!important;
+    letter-spacing:.4px!important;
+    text-align:center!important;
+    white-space:normal!important;
+  }
+}
+</style>
