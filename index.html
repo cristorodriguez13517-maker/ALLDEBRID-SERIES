@@ -1797,6 +1797,43 @@ iniciar();
 }
 </style>
 
+
+<style id="sharktv-align-banner-to-visible-first-cover-css">
+.header-info,#header-info{
+  left:var(--banner-info-left,15px)!important;
+  right:auto!important;
+}
+</style>
+<script id="sharktv-align-banner-to-visible-first-cover-script">
+(function(){
+  function alignInfo(){
+    const row=document.getElementById('movie-row')||document.getElementById('series-grid');
+    const header=document.querySelector('.header');
+    const info=document.querySelector('.header-info,#header-info');
+    if(!row||!header||!info)return;
+    const first=Array.from(row.querySelectorAll('.movie:not([hidden]):not(.shark-row-hidden)'))
+      .find(card=>card.getClientRects().length);
+    if(!first)return;
+    const left=Math.max(0,first.getBoundingClientRect().left-header.getBoundingClientRect().left);
+    info.style.setProperty('--banner-info-left',left+'px');
+  }
+  let frame=0;
+  function schedule(){
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{frame=0;alignInfo();});
+  }
+  function start(){
+    const row=document.getElementById('movie-row')||document.getElementById('series-grid');
+    if(row)new MutationObserver(schedule).observe(row,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+    window.addEventListener('resize',schedule,{passive:true});
+    schedule();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',schedule,{once:true});
+})();
+</script>
+
 </body>
 </html>
 
