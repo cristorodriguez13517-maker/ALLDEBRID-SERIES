@@ -915,16 +915,9 @@ function filterSeries(){
     let firstMatch=null;
 
     cards.forEach((card,index) => {
-        const searchableText=normalizarBusqueda([
-            card.dataset.title,
-            card.dataset.year,
-            card.dataset.genres,
-            card.dataset.quality,
-            card.dataset.age,
-            card.dataset.overview,
-            card.dataset.id
-        ].join(' '));
-        const matches = query.length ? query.every(word => searchableText.includes(word))  : (!searchInput.classList.contains('active') || index < gridColumns());
+        const titleText = normalizarBusqueda([card.dataset.title,card.dataset.originalTitle,card.dataset.alternativeTitle,card.dataset.youtubeTitle].join(' '));
+        const titleWords = titleText.split(/\s+/).filter(Boolean);
+        const matches = query.length ? query.every(word => titleWords.some(titleWord => titleWord.startsWith(word)))  : (!searchInput.classList.contains('active') || index < gridColumns());
         card.hidden=!matches;
         if(matches){
             card.style.removeProperty('display');
