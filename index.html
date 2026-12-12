@@ -2422,3 +2422,57 @@ iniciar();
 /* Eleva el bloque de temporadas y episodios 15px adicionales. */
 .season-row{position:relative!important;top:-190px!important}
 </style>
+
+
+<style id="sharktv-mobile-portrait-three-card-rows">
+/* Recupera en móvil vertical el catálogo completo en filas de tres carátulas.
+   No altera tablet, horizontal ni Fire TV. */
+@media screen and (max-width:600px) and (orientation:portrait){
+  #movie-row,#series-grid,.movie-row{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    grid-auto-rows:auto!important;
+    grid-auto-columns:auto!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+    align-content:start!important;
+    justify-content:stretch!important;
+    gap:10px!important;
+    padding:10px 12px 16px!important;
+    box-sizing:border-box!important;
+  }
+  #movie-row>.movie,#series-grid>.movie,.movie-row>.movie,
+  #movie-row>.movie.youtube-catalog-card,#series-grid>.movie.youtube-catalog-card,.movie-row>.movie.youtube-catalog-card{
+    display:block!important;
+    grid-row:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:2/3!important;
+    margin:0!important;
+    visibility:visible!important;
+  }
+  #movie-row>.movie>img,#series-grid>.movie>img,.movie-row>.movie>img,
+  #movie-row>.movie .youtube-catalog-artwork,#series-grid>.movie .youtube-catalog-artwork,.movie-row>.movie .youtube-catalog-artwork{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+  }
+  #movie-row>.movie.shark-row-hidden,#series-grid>.movie.shark-row-hidden,.movie-row>.movie.shark-row-hidden{
+    display:block!important;
+  }
+}
+</style>
