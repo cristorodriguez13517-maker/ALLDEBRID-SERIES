@@ -951,8 +951,10 @@ function filterSeries(){
         statusEl.hidden=false;
         statusEl.textContent='No se han encontrado series.';
     }else{
-        statusEl.hidden=cards.length===0;
-        if(cards.length===0)statusEl.textContent='Todavía no hay series disponibles.';
+        if(headerInfo)headerInfo.replaceChildren();
+        header.style.backgroundImage='none';
+        statusEl.hidden=true;
+        statusEl.textContent='';
     }
 }
 
