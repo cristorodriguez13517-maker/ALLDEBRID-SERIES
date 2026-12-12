@@ -2096,6 +2096,9 @@ iniciar();
 @media(max-width:600px){
  .movie-row .movie.youtube-catalog-card{width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important}
 }
+
+/* Mostrar la carátula completa, sin recortar; conservar el tamaño actual de la tarjeta. */
+.movie-row .movie img{object-fit:contain!important;object-position:center!important;}
 </style>
 
 
