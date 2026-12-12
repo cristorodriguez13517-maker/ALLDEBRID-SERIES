@@ -2152,3 +2152,36 @@ iniciar();
  }
 }
 </style>
+
+
+<style id="sharktv-final-poster-parity-130x180">
+/* Igualar la superficie completa de las carátulas a INICIO > Seguir viendo.
+   En pantallas de catálogo/TV se igualan rejilla, tarjeta e imagen; móvil queda intacto. */
+@media screen and (min-width:601px){
+  .movie-row{
+    grid-template-columns:repeat(auto-fill,130px)!important;
+    grid-auto-columns:130px!important;
+  }
+  .movie-row > .movie,
+  .movie-row .movie.youtube-catalog-card{
+    box-sizing:border-box!important;
+    width:130px!important;min-width:130px!important;max-width:130px!important;
+    height:180px!important;min-height:180px!important;max-height:180px!important;
+    aspect-ratio:130/180!important;
+  }
+  .movie-row .movie img{
+    display:block!important;box-sizing:border-box!important;
+    width:130px!important;min-width:130px!important;max-width:130px!important;
+    height:180px!important;min-height:180px!important;max-height:180px!important;
+    object-fit:cover!important;object-position:center!important;
+    border:0!important;
+  }
+  .movie-row .movie.selected img,
+  .movie-row .movie:focus-visible img{
+    border:0!important;outline:3px solid #e50914!important;outline-offset:-3px!important;
+  }
+  .movie-row .movie.youtube-catalog-card .youtube-catalog-artwork{
+    box-sizing:border-box!important;width:100%!important;height:100%!important;
+  }
+}
+</style>
