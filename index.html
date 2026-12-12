@@ -2548,6 +2548,9 @@ iniciar();
     min-height:0!important;
     max-height:none!important;
     aspect-ratio:2/3!important;
+    /* Cada tarjeta crea su propio marco de selección, también en filas posteriores. */
+    position:relative!important;
+    isolation:isolate!important;
     margin:0!important;
     visibility:visible!important;
   }
