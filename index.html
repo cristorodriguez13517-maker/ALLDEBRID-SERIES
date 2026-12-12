@@ -1374,13 +1374,7 @@ function openSearch(){
     searchInput.value='';
     searchInput.classList.add('active');
     // Esperar a que el campo termine de desplegarse antes de abrir el teclado.
-    requestAnimationFrame(function(){
-        setTimeout(function(){
-            if(searchInput.classList.contains('active')){
-                searchInput.focus({preventScroll:true});
-            }
-        }, 250);
-    });
+    searchInput.focus({preventScroll:true});
     filterSeries();
 
 }
@@ -1400,68 +1394,25 @@ searchInput.addEventListener('keyup', filterSeries);
 searchInput.addEventListener('change', filterSeries);
 searchInput.addEventListener('compositionend', filterSeries);
 
-// Búsqueda en vivo: escucha también las teclas que algunos teclados de TV envían al documento.
+// Búsqueda en vivo: filtra el valor real del campo, sin simular teclas.
 (function(){
-    let lastValue = searchInput.value;
-    let imeComposing = false;
-    searchInput.addEventListener('compositionstart',function(){imeComposing=true;});
-    searchInput.addEventListener('compositionend',function(){
-        imeComposing=false;
-        setTimeout(refresh,0);
-    });
-
-    // No tratar la confirmación del teclado virtual/IME como selección de una carátula.
-    document.addEventListener('keydown',function(event){
-        if(!searchInput.classList.contains('active')) return;
-        const code = event.keyCode || event.which;
-        const composing = imeComposing || event.isComposing || code === 229 || event.key === 'Process';
-        const enter = event.key === 'Enter' || code === 13 || code === 23;
-        // No bloquear las teclas que escriben texto durante la composición del teclado.
-        // Solo reservar ENTER para que confirme el texto sin seleccionar una carátula.
-        if(composing && enter){
-            event.preventDefault();
-            event.stopImmediatePropagation();
+    let lastValue = null;
+    function refresh(){
+        if(!searchInput.classList.contains('active')){
+            lastValue = searchInput.value;
+            return;
         }
-    },true);
-    const refresh = function(){
         const current = searchInput.value;
         if(current !== lastValue){
             lastValue = current;
             filterSeries();
         }
-    };
+    }
     ['input','beforeinput','keyup','change','compositionend','paste'].forEach(type=>{
         searchInput.addEventListener(type,()=>setTimeout(refresh,0));
     });
-
-    // Captura letras aunque el mando/teclado no dirija el keydown al propio input.
-    document.addEventListener('keydown',function(event){
-        if(!searchInput.classList.contains('active') || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-        const key = event.key;
-        if(key !== 'Backspace' && key !== 'Delete' && !(key && key.length === 1)) return;
-        const before = searchInput.value;
-        const start = searchInput.selectionStart == null ? before.length : searchInput.selectionStart;
-        const end = searchInput.selectionEnd == null ? start : searchInput.selectionEnd;
-        setTimeout(function(){
-            if(!searchInput.classList.contains('active')) return;
-            if(searchInput.value === before){
-                let from = start, to = end, insert = '';
-                if(key === 'Backspace'){
-                    if(from === to && from > 0) from--;
-                }else if(key === 'Delete'){
-                    if(from === to && to < before.length) to++;
-                }else{
-                    insert = key;
-                }
-                if(from !== to || insert) searchInput.setRangeText(insert,from,to,'end');
-            }
-            refresh();
-        },0);
-    },true);
-
-    window.setInterval(function(){
-        if(searchInput.classList.contains('active')) refresh();
-    },80);
+    // Respaldo para teclados físicos/virtuales que actualizan el campo sin emitir input.
+    window.setInterval(refresh,50);
 })();
 // sharktv-live-search-value-watch
 
