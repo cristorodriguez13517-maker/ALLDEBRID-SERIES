@@ -1389,34 +1389,32 @@ function closeSearch(){
 
 searchButton.addEventListener('click',openSearch);
 
-// Buscador en directo: mismo comportamiento que los catálogos YouTube.
-// Se escucha en captura para no depender de otros listeners de la página.
+// Actualización inmediata del filtro, igual que en PELICULAS, SERIES y KIDS.
+// El respaldo no depende de que el campo conserve el foco ni la clase active.
 (function(){
     let lastValue = searchInput.value;
+
     function refreshSearch(){
-        const fieldIsActive = searchInput.classList.contains('active') || document.activeElement === searchInput;
-        if(!fieldIsActive){
-            lastValue = searchInput.value;
-            return;
-        }
         const value = searchInput.value;
         if(value !== lastValue){
             lastValue = value;
             filterSeries();
         }
     }
-    document.addEventListener('input',event=>{
-        if(event.target === searchInput){
-            lastValue = searchInput.value;
-            filterSeries();
-        }
-    },true);
-    ['keyup','change','compositionend','paste'].forEach(type=>{
+
+    searchInput.addEventListener('input',()=>{
+        lastValue = searchInput.value;
+        filterSeries();
+    });
+
+    ['beforeinput','keyup','change','compositionend','paste'].forEach(type=>{
         searchInput.addEventListener(type,()=>setTimeout(refreshSearch,0));
     });
+
+    // Respaldo para teclados físicos/virtuales que no emiten input en cada carácter.
     window.setInterval(refreshSearch,50);
 })();
-// sharktv-live-search-value-watch
+
 
 
 
