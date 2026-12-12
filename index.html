@@ -1422,7 +1422,9 @@ searchInput.addEventListener('compositionend', filterSeries);
         if(!searchInput.classList.contains('active')) return;
         const code = event.keyCode || event.which;
         if(imeComposing || event.isComposing || code === 229 || event.key === 'Process'){
-            event.stopPropagation();
+            // La tecla ENTER del IME solo confirma el texto; no debe seleccionar ni cerrar el buscador.
+            event.preventDefault();
+            event.stopImmediatePropagation();
         }
     },true);
     const refresh = function(){
