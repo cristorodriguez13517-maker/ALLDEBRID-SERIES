@@ -1400,19 +1400,50 @@ searchInput.addEventListener('keyup', filterSeries);
 searchInput.addEventListener('change', filterSeries);
 searchInput.addEventListener('compositionend', filterSeries);
 
-// Respaldo para teclados Fire TV/Android TV que no emiten input en cada carácter.
+// Búsqueda en vivo: cubre teclados Fire TV/Android TV que no notifican input por cada letra.
 (function(){
     let lastValue = searchInput.value;
-    searchInput.addEventListener('input',()=>{lastValue=searchInput.value;});
-    searchInput.addEventListener('keyup',()=>{lastValue=searchInput.value;});
-    window.setInterval(function(){
-        if(!searchInput.classList.contains('active')) return;
-        const currentValue=searchInput.value;
-        if(currentValue!==lastValue){
-            lastValue=currentValue;
+    const refresh = function(){
+        const current = searchInput.value;
+        if(current !== lastValue){
+            lastValue = current;
             filterSeries();
         }
-    },120);
+    };
+    ['input','beforeinput','keyup','change','compositionend','paste'].forEach(type=>{
+        searchInput.addEventListener(type,()=>setTimeout(refresh,0));
+    });
+
+    // Respaldo para mandos/teclados que envían keydown pero no actualizan el input.
+    searchInput.addEventListener('keydown',function(event){
+        if(event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+        const key = event.key;
+        if(key !== 'Backspace' && key !== 'Delete' && !(key && key.length === 1)) return;
+        const before = searchInput.value;
+        const start = searchInput.selectionStart == null ? before.length : searchInput.selectionStart;
+        const end = searchInput.selectionEnd == null ? start : searchInput.selectionEnd;
+        setTimeout(function(){
+            if(!searchInput.classList.contains('active')) return;
+            if(searchInput.value === before){
+                let from = start, to = end, insert = '';
+                if(key === 'Backspace'){
+                    if(from === to && from > 0) from--;
+                }else if(key === 'Delete'){
+                    if(from === to && to < before.length) to++;
+                }else{
+                    insert = key;
+                }
+                if(from !== to || insert){
+                    searchInput.setRangeText(insert,from,to,'end');
+                }
+            }
+            refresh();
+        },0);
+    });
+
+    window.setInterval(function(){
+        if(searchInput.classList.contains('active')) refresh();
+    },100);
 })();
 // sharktv-live-search-value-watch
 
