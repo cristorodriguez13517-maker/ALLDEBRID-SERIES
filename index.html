@@ -915,7 +915,7 @@ function filterSeries(){
     let firstMatch=null;
 
     cards.forEach((card,index) => {
-        const titleText = normalizarBusqueda([card.dataset.title,card.dataset.originalTitle,card.dataset.alternativeTitle,card.dataset.youtubeTitle].join(' '));
+        const titleText = normalizarBusqueda([card.dataset.title,card.dataset.originalTitle,card.dataset.alternativeTitle,card.dataset.youtubeTitle,card.dataset.year,card.dataset.genres].join(' '));
         const titleWords = titleText.split(/\s+/).filter(Boolean);
         const matches = query.length ? query.every(word => titleWords.some(titleWord => titleWord.startsWith(word)))  : (!searchInput.classList.contains('active') || index < gridColumns());
         card.hidden=!matches;
