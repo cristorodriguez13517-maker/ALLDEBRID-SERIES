@@ -1757,6 +1757,29 @@ iniciar();
  const timer=setInterval(()=>{attempts++;if(findAndShow()||attempts>60){clearInterval(timer);observer.disconnect()}},250);
 })();
 </script>
+
+
+<style id="sharktv-firetv-match-seguir-viendo">
+/* Fire TV: igualar tarjeta, imagen y acceso + CONTENIDO a INICIO > Seguir viendo. */
+@media screen and (min-width:601px){
+ .movie-row .movie,
+ .movie-row .movie.youtube-catalog-card{
+  box-sizing:border-box!important;
+  width:130px!important;min-width:130px!important;max-width:130px!important;
+  height:180px!important;min-height:180px!important;max-height:180px!important;
+ }
+ .movie-row .movie img{
+  display:block!important;box-sizing:border-box!important;
+  width:130px!important;min-width:130px!important;max-width:130px!important;
+  height:180px!important;min-height:180px!important;max-height:180px!important;
+  object-fit:cover!important;object-position:center!important;
+ }
+ .movie-row .movie.youtube-catalog-card .youtube-catalog-artwork{
+  width:100%!important;height:100%!important;box-sizing:border-box!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
