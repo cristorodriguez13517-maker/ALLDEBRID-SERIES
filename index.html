@@ -930,6 +930,7 @@ function filterSeries(){
     });
 
     sharkVisibleSeries=cards.filter(card=>!card.hidden);
+    cards.forEach(card=>card.classList.remove('shark-row-hidden'));
     sharkLastFocusedSeriesRow=-1;
 
     if(selectedSeries)selectedSeries.classList.remove('selected');
