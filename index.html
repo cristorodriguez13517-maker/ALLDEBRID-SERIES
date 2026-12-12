@@ -1395,6 +1395,10 @@ function closeSearch(){
 
 searchButton.addEventListener('click',openSearch);
 searchInput.addEventListener('input',filterSeries);
+// Actualizar también con teclas del teclado de Android TV y al confirmar texto del teclado en pantalla.
+searchInput.addEventListener('keyup', filterSeries);
+searchInput.addEventListener('change', filterSeries);
+searchInput.addEventListener('compositionend', filterSeries);
 
 
 
