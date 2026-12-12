@@ -1400,6 +1400,22 @@ searchInput.addEventListener('keyup', filterSeries);
 searchInput.addEventListener('change', filterSeries);
 searchInput.addEventListener('compositionend', filterSeries);
 
+// Respaldo para teclados Fire TV/Android TV que no emiten input en cada carácter.
+(function(){
+    let lastValue = searchInput.value;
+    searchInput.addEventListener('input',()=>{lastValue=searchInput.value;});
+    searchInput.addEventListener('keyup',()=>{lastValue=searchInput.value;});
+    window.setInterval(function(){
+        if(!searchInput.classList.contains('active')) return;
+        const currentValue=searchInput.value;
+        if(currentValue!==lastValue){
+            lastValue=currentValue;
+            filterSeries();
+        }
+    },120);
+})();
+// sharktv-live-search-value-watch
+
 
 
 /* MANDO ANDROID TV */
