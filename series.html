@@ -1480,42 +1480,70 @@ iniciar();
 
 
 <style id="sharktv-final-poster-parity-responsive">
-/* Carátula igual a INICIO > Seguir viendo: 130x180, sin banda inferior ni fondo sobrante. */
+/* Igualar la estructura real de INICIO > Seguir viendo: tarjeta visible y póster 130x180. */
 .movie-row{
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:flex-start!important;
+  gap:13px!important;
   column-gap:13px!important;
   row-gap:13px!important;
-  gap:13px!important;
 }
 .movie-row > .movie,
-.movie-row .movie,
-.movie-row .movie.youtube-catalog-card{
+.movie-row .movie{
   display:block!important;
   box-sizing:border-box!important;
   flex:0 0 130px!important;
-  width:130px!important;min-width:130px!important;max-width:130px!important;
-  height:180px!important;min-height:180px!important;max-height:180px!important;
-  aspect-ratio:130/180!important;
-  margin:0!important;padding:0!important;
-  border:0!important;outline:0!important;box-shadow:none!important;
+  width:130px!important;
+  min-width:130px!important;
+  max-width:130px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
   background:transparent!important;
-  overflow:hidden!important;
-  line-height:0!important;
+  overflow:visible!important;
+  line-height:normal!important;
 }
 .movie-row .movie img{
   display:block!important;
   box-sizing:border-box!important;
-  width:130px!important;min-width:130px!important;max-width:130px!important;
-  height:180px!important;min-height:180px!important;max-height:180px!important;
-  margin:0!important;padding:0!important;
-  border:0!important;outline:0!important;box-shadow:none!important;
+  width:130px!important;
+  min-width:130px!important;
+  max-width:130px!important;
+  height:180px!important;
+  min-height:180px!important;
+  max-height:180px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
   background:transparent!important;
-  object-fit:cover!important;object-position:center!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:12px!important;
   vertical-align:top!important;
 }
+.movie-row .movie.youtube-catalog-card{
+  position:relative!important;
+  flex:0 0 130px!important;
+  width:130px!important;
+  height:180px!important;
+  overflow:hidden!important;
+}
 .movie-row .movie.youtube-catalog-card .youtube-catalog-artwork{
-  position:absolute!important;inset:0!important;
-  box-sizing:border-box!important;width:100%!important;height:100%!important;
-  margin:0!important;padding:0!important;
-  background:transparent!important;
+  position:absolute!important;
+  inset:0!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
 }
 </style>
