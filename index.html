@@ -924,7 +924,7 @@ function filterSeries(){
             card.dataset.overview,
             card.dataset.id
         ].join(' '));
-        const matches = query.length ? query.every(word => (searchableText || text).includes(word))  : (!searchInput.classList.contains('active') || index < gridColumns());
+        const matches = query.length ? query.every(word => searchableText.includes(word))  : (!searchInput.classList.contains('active') || index < gridColumns());
         card.hidden=!matches;
         if(matches){
             card.style.removeProperty('display');
