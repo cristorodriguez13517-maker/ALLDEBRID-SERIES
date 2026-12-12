@@ -1084,7 +1084,15 @@ function focusSeries(card){
     selectSeries(card);
 }
 
-function selectFirstSearchResult(){const card=visibleSeries()[0];if(!card)return;searchInput.classList.remove('active');searchInput.blur();focusSeries(card);}
+function selectFirstSearchResult(){
+    if(!searchInput.value.trim()){closeSearch();return;}
+    filterSeries();
+    const card=visibleSeries()[0];
+    if(!card)return;
+    searchInput.classList.remove('active');
+    searchInput.blur();
+    focusSeries(card);
+}
 
 function firstSeries(){
     const cards=visibleSeries();
@@ -1370,9 +1378,17 @@ async function loadSeriesDetail(){
 function openSearch(){
     grid.querySelectorAll('.movie.selected').forEach(card=>card.classList.remove('selected'));
     selectedSeries=null;
+    searchInput.value='';
     searchInput.classList.add('active');
     searchInput.focus();
     filterSeries();
+    grid.querySelectorAll('.movie').forEach(card=>{
+        card.hidden=true;
+        card.style.setProperty('display','none','important');
+        card.setAttribute('aria-hidden','true');
+        card.classList.remove('selected');
+    });
+    sharkVisibleSeries=[];
 }
 
 function closeSearch(){
@@ -1386,12 +1402,7 @@ function closeSearch(){
 searchButton.addEventListener('click',openSearch);
 searchInput.addEventListener('input',filterSeries);
 
-searchInput.addEventListener('blur', () => {
-    if (!searchInput.value.trim()) {
-        searchInput.classList.remove('active');
-        filterSeries();
-    }
-});
+
 
 /* MANDO ANDROID TV */
 
