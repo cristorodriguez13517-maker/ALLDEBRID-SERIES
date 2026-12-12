@@ -1513,6 +1513,8 @@ async function iniciar(){
     }else{
         await loadSeries();
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            grid.querySelectorAll('.movie.selected').forEach(card=>card.classList.remove('selected'));
+            selectedSeries=null;
             const firstContent=visibleSeries().find(card=>card.dataset.type!=='shortcut');
             if(firstContent)renderSeriesHeader(firstContent);
         }));
