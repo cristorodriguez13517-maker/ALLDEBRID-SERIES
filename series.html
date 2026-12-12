@@ -1423,6 +1423,9 @@ iniciar();
  #series-container .season-row.active-season{display:block!important;visibility:visible!important;}
  #series-container .episodes-list{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
 }
+
+/* Mostrar la carátula completa, sin recortar; conservar el tamaño actual de la tarjeta. */
+.movie-row .movie img{object-fit:contain!important;object-position:center!important;}
 </style>
 </body>
 </html>
