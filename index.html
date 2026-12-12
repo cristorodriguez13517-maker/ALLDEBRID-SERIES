@@ -1418,6 +1418,56 @@ searchButton.addEventListener('click',openSearch);
 
 
 
+/* Captura prioritaria de escritura: algunos teclados no emiten input hasta confirmar.
+   Leemos el valor después de que el navegador inserte cada carácter. */
+(function(){
+    let previousValue = searchInput.value;
+    let composing = false;
+
+    function applyIfChanged(){
+        if(composing) return;
+        const value = searchInput.value;
+        if(value !== previousValue){
+            previousValue = value;
+            filterSeries();
+        }
+    }
+
+    document.addEventListener('compositionstart',event=>{
+        if(event.target === searchInput) composing = true;
+    },true);
+    document.addEventListener('compositionend',event=>{
+        if(event.target === searchInput){
+            composing = false;
+            previousValue = searchInput.value;
+            filterSeries();
+        }
+    },true);
+
+    document.addEventListener('input',event=>{
+        if(event.target === searchInput){
+            previousValue = searchInput.value;
+            filterSeries();
+        }
+    },true);
+
+    document.addEventListener('keydown',event=>{
+        if(event.target !== searchInput || composing || event.isComposing) return;
+        const key = event.key;
+        if(key === 'Backspace' || key === 'Delete' || (key && key.length === 1)){
+            setTimeout(applyIfChanged,0);
+            setTimeout(applyIfChanged,40);
+            setTimeout(applyIfChanged,120);
+        }
+    },true);
+
+    document.addEventListener('keyup',event=>{
+        if(event.target === searchInput) setTimeout(applyIfChanged,0);
+    },true);
+
+    window.setInterval(applyIfChanged,100);
+})();
+ 
 /* MANDO ANDROID TV */
 
 document.addEventListener('keydown',event=>{
