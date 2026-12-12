@@ -2476,3 +2476,38 @@ iniciar();
   }
 }
 </style>
+
+
+<style id="sharktv-portrait-shortcut-first-and-banner-align-css">
+@media screen and (max-width:600px) and (orientation:portrait){
+ #movie-row>.youtube-catalog-card,#series-grid>.youtube-catalog-card,.movie-row>.youtube-catalog-card{order:-999!important}
+ .header-info,#header-info{left:var(--banner-info-left,12px)!important;right:12px!important;margin-left:0!important;box-sizing:border-box!important}
+}
+</style>
+<script id="sharktv-portrait-shortcut-first-and-banner-align-script">
+(function(){
+ const mq=window.matchMedia('(max-width:600px) and (orientation:portrait)');
+ let raf=0;
+ function align(){
+  if(!mq.matches)return;
+  const row=document.querySelector('#movie-row,#series-grid,.movie-row');
+  const header=document.querySelector('.header');
+  const info=document.querySelector('.header-info,#header-info');
+  if(!row||!header||!info)return;
+  const shortcut=row.querySelector('.youtube-catalog-card');
+  const first=shortcut&&shortcut.getClientRects().length?shortcut:Array.from(row.querySelectorAll('.movie:not([hidden])')).find(card=>card.getClientRects().length);
+  if(!first)return;
+  const left=Math.max(0,first.getBoundingClientRect().left-header.getBoundingClientRect().left);
+  info.style.setProperty('--banner-info-left',left+'px');
+ }
+ function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;align()})}
+ function start(){
+  const row=document.querySelector('#movie-row,#series-grid,.movie-row');
+  if(row)new MutationObserver(schedule).observe(row,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  schedule();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
