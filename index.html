@@ -1410,6 +1410,21 @@ searchInput.addEventListener('compositionend', filterSeries);
 // Búsqueda en vivo: escucha también las teclas que algunos teclados de TV envían al documento.
 (function(){
     let lastValue = searchInput.value;
+    let imeComposing = false;
+    searchInput.addEventListener('compositionstart',function(){imeComposing=true;});
+    searchInput.addEventListener('compositionend',function(){
+        imeComposing=false;
+        setTimeout(refresh,0);
+    });
+
+    // No tratar la confirmación del teclado virtual/IME como selección de una carátula.
+    document.addEventListener('keydown',function(event){
+        if(!searchInput.classList.contains('active')) return;
+        const code = event.keyCode || event.which;
+        if(imeComposing || event.isComposing || code === 229 || event.key === 'Process'){
+            event.stopPropagation();
+        }
+    },true);
     const refresh = function(){
         const current = searchInput.value;
         if(current !== lastValue){
