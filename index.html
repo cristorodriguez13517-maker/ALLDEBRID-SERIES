@@ -2221,4 +2221,17 @@ iniciar();
   margin:0!important;
   padding:0!important;
 }
-</style>
+
+/* Recuperar el marco rojo de navegación sin alterar el tamaño de la carátula. */
+.movie-row .movie img{
+  border:3px solid transparent!important;
+}
+.movie-row .movie.selected img,
+.movie-row .movie:focus-visible img{
+  border:3px solid #e50914!important;
+}
+.movie-row .movie.youtube-catalog-card.selected .youtube-catalog-artwork,
+.movie-row .movie.youtube-catalog-card:focus-visible .youtube-catalog-artwork{
+  outline:3px solid #e50914!important;
+  outline-offset:-3px!important;
+}</style>
