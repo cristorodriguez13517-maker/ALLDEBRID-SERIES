@@ -910,7 +910,7 @@ function normalizarBusqueda(valor){
 }
 
 function filterSeries(){
-    const query=normalizarBusqueda(searchInput.value);
+    const query=normalizarBusqueda(searchInput.value).split(/\s+/).filter(Boolean);
     const cards=[...grid.querySelectorAll('.movie')];
     let firstMatch=null;
 
@@ -924,7 +924,7 @@ function filterSeries(){
             card.dataset.overview,
             card.dataset.id
         ].join(' '));
-        const matches = query ? searchableText.includes(query)  : (!searchInput.classList.contains('active') || index < gridColumns());
+        const matches = query.length ? query.every(word => (searchableText || text).includes(word))  : (!searchInput.classList.contains('active') || index < gridColumns());
         card.hidden=!matches;
         if(matches){
             card.style.removeProperty('display');
