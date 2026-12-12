@@ -1388,31 +1388,33 @@ function closeSearch(){
 }
 
 searchButton.addEventListener('click',openSearch);
-searchInput.addEventListener('input',filterSeries);
-// Actualizar también con teclas del teclado de Android TV y al confirmar texto del teclado en pantalla.
-searchInput.addEventListener('keyup', filterSeries);
-searchInput.addEventListener('change', filterSeries);
-searchInput.addEventListener('compositionend', filterSeries);
 
-// Búsqueda en vivo: filtra el valor real del campo, sin simular teclas.
+// Buscador en directo: mismo comportamiento que los catálogos YouTube.
+// Se escucha en captura para no depender de otros listeners de la página.
 (function(){
-    let lastValue = null;
-    function refresh(){
-        if(!searchInput.classList.contains('active')){
+    let lastValue = searchInput.value;
+    function refreshSearch(){
+        const fieldIsActive = searchInput.classList.contains('active') || document.activeElement === searchInput;
+        if(!fieldIsActive){
             lastValue = searchInput.value;
             return;
         }
-        const current = searchInput.value;
-        if(current !== lastValue){
-            lastValue = current;
+        const value = searchInput.value;
+        if(value !== lastValue){
+            lastValue = value;
             filterSeries();
         }
     }
-    ['input','beforeinput','keyup','change','compositionend','paste'].forEach(type=>{
-        searchInput.addEventListener(type,()=>setTimeout(refresh,0));
+    document.addEventListener('input',event=>{
+        if(event.target === searchInput){
+            lastValue = searchInput.value;
+            filterSeries();
+        }
+    },true);
+    ['keyup','change','compositionend','paste'].forEach(type=>{
+        searchInput.addEventListener(type,()=>setTimeout(refreshSearch,0));
     });
-    // Respaldo para teclados físicos/virtuales que actualizan el campo sin emitir input.
-    window.setInterval(refresh,50);
+    window.setInterval(refreshSearch,50);
 })();
 // sharktv-live-search-value-watch
 
