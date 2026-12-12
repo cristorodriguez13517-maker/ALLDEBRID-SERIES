@@ -924,7 +924,7 @@ function filterSeries(){
             card.dataset.overview,
             card.dataset.id
         ].join(' '));
-        const matches=!!query&&searchableText.includes(query);
+        const matches = query ? searchableText.includes(query) : !searchInput.classList.contains('active');
         card.hidden=!matches;
         if(matches){
             card.style.removeProperty('display');
@@ -1372,12 +1372,13 @@ function openSearch(){
     selectedSeries=null;
     searchInput.classList.add('active');
     searchInput.focus();
+    filterSeries();
 }
 
 function closeSearch(){
     searchInput.value='';
-    filterSeries();
     searchInput.classList.remove('active');
+    filterSeries();
     searchInput.blur();
     searchButton.focus({preventScroll:true});
 }
@@ -1388,6 +1389,7 @@ searchInput.addEventListener('input',filterSeries);
 searchInput.addEventListener('blur', () => {
     if (!searchInput.value.trim()) {
         searchInput.classList.remove('active');
+        filterSeries();
     }
 });
 
@@ -1533,17 +1535,17 @@ async function iniciar(){
             grid.querySelectorAll('.movie.selected').forEach(card=>card.classList.remove('selected'));
             selectedSeries=null;
             const cards=Array.from(grid.querySelectorAll('.movie'));
-            cards.forEach(card=>{
-                card.hidden=true;
-                card.style.setProperty('display','none','important');
-                card.setAttribute('aria-hidden','true');
-                card.classList.remove('shark-row-hidden','selected');
+            cards.forEach((card,index)=>{
+                card.hidden=false;
+                card.style.removeProperty('display');
+                card.removeAttribute('aria-hidden');
+                card.classList.toggle('shark-row-hidden',Math.floor(index/gridColumns())!==0);
+                card.classList.remove('selected');
             });
             grid.dataset.visibleRow='0';
             selectedSeries=null;
-            if(headerInfo)headerInfo.replaceChildren();
-            header.style.backgroundImage='none';
-            statusEl.hidden=true;
+            const firstContent=cards.find(card=>card.dataset.type!=='shortcut');
+            if(firstContent)renderSeriesHeader(firstContent);
         }));
     }
 }
