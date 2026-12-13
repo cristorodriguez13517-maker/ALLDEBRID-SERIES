@@ -900,16 +900,21 @@ def elegir_logo_tmdb(logos, idioma_original=None):
         if not logo.get("file_path"):
             continue
         codigo = str(logo.get("iso_639_1") or "").replace("_", "-").lower()
-        if codigo in ("es", "es-es", "es-mx"):
+        # TMDB etiqueta los logos por idioma ISO 639-1 (por ejemplo, "es"),
+        # no por región. Por eso "es" representa la prioridad de español de España;
+        # "es-MX" queda como alternativa secundaria si aparece en los metadatos.
+        if codigo in ("es", "es-es"):
             prioridad_idioma = 0
-        elif original and codigo == original:
+        elif codigo == "es-mx":
             prioridad_idioma = 1
-        elif codigo == "en":
+        elif original and codigo == original:
             prioridad_idioma = 2
-        elif not codigo:
+        elif codigo == "en":
             prioridad_idioma = 3
-        else:
+        elif not codigo:
             prioridad_idioma = 4
+        else:
+            prioridad_idioma = 5
         tiene_color, luminosidad = clasificar_logo_tmdb(logo)
         clave = (
             prioridad_idioma,
