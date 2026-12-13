@@ -2698,3 +2698,43 @@ iniciar();
   }
 }
 </style>
+
+<style id="sharktv-portrait-selection-frame-fit">
+/* En móvil vertical, el marco de selección sigue exactamente el tamaño real de la imagen. */
+@media screen and (max-width:600px) and (orientation:portrait){
+  #movie-row>.movie.selected::after,
+  #movie-row>.movie:focus::after,
+  #movie-row>.movie:focus-visible::after,
+  #series-grid>.movie.selected::after,
+  #series-grid>.movie:focus::after,
+  #series-grid>.movie:focus-visible::after,
+  .movie-row>.movie.selected::after,
+  .movie-row>.movie:focus::after,
+  .movie-row>.movie:focus-visible::after{
+    content:none!important;
+    display:none!important;
+  }
+  #movie-row>.movie>img,
+  #series-grid>.movie>img,
+  .movie-row>.movie>img{
+    box-sizing:border-box!important;
+    border:3px solid transparent!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:100%!important;
+    object-fit:cover!important;
+  }
+  #movie-row>.movie.selected>img,
+  #movie-row>.movie:focus>img,
+  #movie-row>.movie:focus-visible>img,
+  #series-grid>.movie.selected>img,
+  #series-grid>.movie:focus>img,
+  #series-grid>.movie:focus-visible>img,
+  .movie-row>.movie.selected>img,
+  .movie-row>.movie:focus>img,
+  .movie-row>.movie:focus-visible>img{
+    border-color:#e50914!important;
+    outline:none!important;
+  }
+}
+</style>
