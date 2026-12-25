@@ -485,57 +485,37 @@ function obtenerEnlaceDirecto(tipo,registro){
     return trabajo;
 }
 function programarPrecarga(tipo,registro,inmediata=false){
-    if(!registro?.magnet_id||!registro?.file_path)return;
-    const key=claveEnlace(tipo,registro);
-    const actual=enlacesDirectosPreparados.get(key);
-    if(actual?.promise||(actual?.url&&Date.now()-actual.creado<EDAD_ENLACE_PREPARADO))return;
-    clearTimeout(temporizadorPrecarga);
-    clavePrecargaProgramada=key;
-    temporizadorPrecarga=setTimeout(()=>{
-        if(clavePrecargaProgramada!==key)return;
-        obtenerEnlaceDirecto(tipo,registro).catch(error=>{
-            console.warn('Precarga de enlace no completada:',error);
-        });
-    },100);
+    // Sin precarga: consultar el Worker solo al pulsar reproducir.
+    return;
 }
 
-function reproducirConWorker(tipo,registro){
+async function reproducirConWorker(tipo,registro){
     if(reproduccionEnCurso)return;
-    const url=String(
-        registro?.stream_url_manual||
-        registro?.stream_url||
-        registro?.url||
-        registro?.direct_url||
-        registro?.play_url||
-        ''
-    ).trim();
-    if(!url){
-        alert('Este contenido no tiene un enlace directo disponible en el catálogo.');
-        return;
-    }
-    let enlace;
-    try{
-        enlace=new URL(url);
-        if(!['https:','http:'].includes(enlace.protocol)||enlace.username||enlace.password){
-            throw new Error('Enlace no válido');
-        }
-    }catch(error){
-        alert('El enlace directo del catálogo no es válido.');
-        return;
+    const magnetId=String(registro?.magnet_id||'').trim();
+    const filePath=String(registro?.file_path||'').trim();
+    if(!magnetId||!filePath){alert('Este contenido no tiene un magnet_id o file_path válido en el catálogo.');return;}
+    let ventanaPreparada=null;
+    const esAndroid=/Android/i.test(navigator.userAgent);
+    const tienePuenteAndroid=window.SharkAndroid&&typeof window.SharkAndroid.play==='function';
+    if(!esAndroid&&!tienePuenteAndroid){
+        ventanaPreparada=window.open('about:blank','_blank');
+        if(!ventanaPreparada){alert('El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes para SharkTV y vuelve a pulsar el contenido.');return;}
+        try{ventanaPreparada.document.title='Preparando reproducción…';ventanaPreparada.document.body.innerHTML='<p style="font-family:Arial,sans-serif;padding:24px;background:#111;color:#fff">Preparando reproducción…</p>';}catch(e){}
     }
     reproduccionEnCurso=true;
     try{
+        const url=await obtenerEnlaceDirecto(tipo,registro);
+        const enlace=new URL(String(url||'').trim());
+        if(enlace.protocol!=='https:'||!enlace.hostname||enlace.username||enlace.password)throw new Error('El Worker no ha devuelto un enlace HTTPS válido.');
         if(window.__sharkRecordWorker)window.__sharkRecordWorker(tipo,registro,enlace.href);
-        abrirVLC(enlace.href);
+        abrirVLC(enlace.href,ventanaPreparada);
+        ventanaPreparada=null;
     }catch(error){
-        console.error('Error al abrir VLC:',error);
-        alert(error.message||'No se pudo abrir VLC.');
-    }finally{
-        reproduccionEnCurso=false;
-    }
+        console.error('Error al preparar la reproducción:',error);
+        if(ventanaPreparada&&!ventanaPreparada.closed){try{ventanaPreparada.close();}catch(e){}}
+        alert(error.message||'No se pudo preparar la reproducción con AllDebrid.');
+    }finally{reproduccionEnCurso=false;}
 }
-
-
 const header=document.getElementById('header');
 const headerInfo=document.getElementById('header-info');
 const grid=document.getElementById('series-grid');
@@ -607,24 +587,27 @@ function qualityOf(s){
 }
 
 /* ABRIR EL ENLACE DIRECTAMENTE EN VLC-ANDROID O EN EL REPRODUCTOR NATIVO SHARKTV. */
-function abrirVLC(url){
+function abrirVLC(url,ventanaPreparada=null){
  if(!url){alert('No hay enlace directo disponible.');return}
  try{
   const u=new URL(String(url).trim());
   if(u.protocol==='http:')u.protocol='https:';
   if(u.protocol!=='https:'||!u.hostname||u.username||u.password)throw new Error('Enlace de reproducción no válido');
   if(window.SharkAndroid&&typeof window.SharkAndroid.play==='function'){
-   window.SharkAndroid.play(u.href);
-   return;
+   if(ventanaPreparada&&!ventanaPreparada.closed)ventanaPreparada.close();
+   window.SharkAndroid.play(u.href);return;
   }
   if(/Android/i.test(navigator.userAgent)){
+   if(ventanaPreparada&&!ventanaPreparada.closed)ventanaPreparada.close();
    const fallback=encodeURIComponent('https://play.google.com/store/apps/details?id=org.videolan.vlc');
    const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
    window.location.href=intent;
-  }else{
-   window.open(u.href,'_blank','noopener');
-  }
- }catch(e){console.error('No se pudo iniciar la reproducción:',e);alert(e.message||'No se pudo enviar el enlace a VLC.')}
+  }else if(ventanaPreparada&&!ventanaPreparada.closed){ventanaPreparada.location.replace(u.href);}
+  else{window.open(u.href,'_blank','noopener');}
+ }catch(e){
+  if(ventanaPreparada&&!ventanaPreparada.closed){try{ventanaPreparada.close()}catch(ignore){}}
+  console.error('No se pudo iniciar la reproducción:',e);alert(e.message||'No se pudo enviar el enlace a VLC.')
+ }
 }
 
 
