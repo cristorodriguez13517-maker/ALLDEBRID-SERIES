@@ -326,7 +326,6 @@ def recorrer_archivos(elementos, ruta=""):
                 "path": ruta_actual,
                 "folders": [x for x in ruta.split("/") if x],
                 "size": elemento.get("s", 0),
-                "url": elemento.get("l", "")
             })
 
     return encontrados
@@ -1365,7 +1364,7 @@ def actualizar_enlace_episodio(
 def eliminar_enlaces_temporales(datos):
     """Evita publicar enlaces de desbloqueo de corta duración en los JSON."""
     if isinstance(datos, dict):
-        for campo in ("stream_url", "url", "pending_url"):
+        for campo in ("url", "link", "links", "stream_url", "direct_url", "play_url", "pending_url", "download_url", "direct_link", "stream_link", "playback_url", "unlocked_url", "alldebrid_url"):
             datos.pop(campo, None)
         for valor in datos.values():
             eliminar_enlaces_temporales(valor)
@@ -1962,6 +1961,7 @@ def main():
     # Los enlaces temporales/directos nunca se publican en GitHub Pages.
     # La reproduccion se desbloquea bajo demanda desde el Worker.
     eliminar_enlaces_temporales(peliculas)
+    eliminar_enlaces_temporales(series)
     eliminar_enlaces_temporales(episodios)
 
     guardar("peliculas.json", peliculas)
