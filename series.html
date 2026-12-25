@@ -495,9 +495,8 @@ async function reproducirConWorker(tipo,registro){
     const filePath=String(registro?.file_path||'').trim();
     if(!magnetId||!filePath){alert('Este contenido no tiene un magnet_id o file_path válido en el catálogo.');return;}
     let ventanaPreparada=null;
-    const esAndroid=/Android/i.test(navigator.userAgent);
     const tienePuenteAndroid=window.SharkAndroid&&typeof window.SharkAndroid.play==='function';
-    if(!esAndroid&&!tienePuenteAndroid){
+    if(!tienePuenteAndroid){
         ventanaPreparada=window.open('about:blank','_blank');
         if(!ventanaPreparada){alert('El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes para SharkTV y vuelve a pulsar el contenido.');return;}
         try{ventanaPreparada.document.title='Preparando reproducción…';ventanaPreparada.document.body.innerHTML='<p style="font-family:Arial,sans-serif;padding:24px;background:#111;color:#fff">Preparando reproducción…</p>';}catch(e){}
@@ -598,10 +597,11 @@ function abrirVLC(url,ventanaPreparada=null){
    window.SharkAndroid.play(u.href);return;
   }
   if(/Android/i.test(navigator.userAgent)){
-   if(ventanaPreparada&&!ventanaPreparada.closed)ventanaPreparada.close();
    const fallback=encodeURIComponent('https://play.google.com/store/apps/details?id=org.videolan.vlc');
    const intent='intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=org.videolan.vlc;type=video/*;S.browser_fallback_url='+fallback+';end';
-   window.location.href=intent;
+   // Lanzar VLC desde la ventana auxiliar mantiene abierta la ficha de la serie.
+   if(ventanaPreparada&&!ventanaPreparada.closed){ventanaPreparada.location.replace(intent);}
+   else{window.location.href=intent;}
   }else if(ventanaPreparada&&!ventanaPreparada.closed){ventanaPreparada.location.replace(u.href);}
   else{window.open(u.href,'_blank','noopener');}
  }catch(e){
